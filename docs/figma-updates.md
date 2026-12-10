@@ -69,3 +69,15 @@ The avatar, the close/back buttons and the tab bar use a thicker liquid-glass ma
 glow at the top and slight depth at the bottom; a diagonal soft-light sheen; drop shadow (0, 8, blur 24, 16%).
 The selected tab is a brighter droplet of the same material (white 42% → 20%). Live refraction of the content
 behind is not simulated on the web.
+
+## Yellow and red rows in Projects (after review)
+
+Projects starts with two more saved assessments so every row colour is visible:
+
+- **Aspen window replacement**, $32,000, Dec 14 – Jan 11: windows and trim $16,000 (Dec 14), labor $9,000 over
+  three weeks, payments 10/40/50. Lowest **$4,200 · Dec 21**, $5,800 below the reserve: yellow dot, #F9F4DC row.
+- **Willow home addition**, $96,000, Dec 7 – Feb 1: foundation and framing $24,000 over two weeks, then labor
+  $8,000 a week, payments 10/40/50. Lowest **−$6,400 · Dec 28**: red dot, #FEE2E2 row. Its details show the
+  cash-gap screen ("$40,000 of costs go out before your first progress payment arrives on Jan 4").
+
+Both are profitable jobs (22% and 25% margin) whose costs land before their payments.

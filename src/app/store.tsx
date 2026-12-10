@@ -1,26 +1,32 @@
 // App state: React context + useReducer, persisted to localStorage.
 
 import { createContext, useContext, useEffect, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
-import { ACCOUNT, ACTIVE_JOBS, BASELINE, OAK_DECK } from '../data/fixtures'
+import { ACCOUNT, ACTIVE_JOBS, ASPEN_WINDOWS, BASELINE, OAK_DECK, WILLOW_ADDITION } from '../data/fixtures'
 import { addFlows, jobFlows, type Job } from '../engine/forecast'
 import { assessFlows, type Assessment, type Business, type Terms } from '../engine/scenarios'
 import { formFromJob, formToJob, newForm, syncDefaults } from './jobForm'
 import type { AppState, AssessmentProject, Flow, Hold, JobForm, Project, Step } from './types'
 
 const STORAGE_KEY = 'headroom-demo'
-const VERSION = 3
+const VERSION = 4
 
 function initialProjects(): Project[] {
+  // Saved assessments: within reserve (newest, open by default), below reserve, short on cash.
+  const saved: [string, Job, number][] = [
+    ['oak', OAK_DECK, 3],
+    ['aspen', ASPEN_WINDOWS, 2],
+    ['willow', WILLOW_ADDITION, 1],
+  ]
   return [
-    {
-      kind: 'assessment',
-      id: 'oak',
-      name: OAK_DECK.name,
-      form: formFromJob(OAK_DECK),
+    ...saved.map(([id, job, savedAt]) => ({
+      kind: 'assessment' as const,
+      id,
+      name: job.name,
+      form: formFromJob(job),
       active: false,
       hold: null,
-      savedAt: 1,
-    },
+      savedAt,
+    })),
     ...ACTIVE_JOBS.map((j) => ({
       kind: 'preset' as const,
       id: j.id,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACCOUNT, BASELINE, NEW_JOB_PREFILL, OAK_DECK } from '../data/fixtures'
+import { ACCOUNT, ASPEN_WINDOWS, BASELINE, NEW_JOB_PREFILL, OAK_DECK, WILLOW_ADDITION } from '../data/fixtures'
 import { calendarWeek, durationWeeks, shortDate, weekStart } from './dates'
 import { addFlows, forecast, jobFlows, splitCost, type Job } from './forecast'
 import { money, signedMoney } from './format'
@@ -171,5 +171,21 @@ describe('golden: Oak deck build (03b, 05, 01c)', () => {
   it('marking it active adds its flows to Home', () => {
     const home = summary(forecast(ACCOUNT.startCash, addFlows(BASELINE, jobFlows(OAK_DECK))), ACCOUNT.reserve)
     expect(label(home)).toBe('$13,800 · Jan 11')
+  })
+})
+
+describe('golden: saved assessments below reserve and short on cash (05-viii)', () => {
+  it('Aspen window replacement is below reserve: $4,200 on Dec 21', () => {
+    const { summary: s } = assess(business, ASPEN_WINDOWS)
+    expect(label(s)).toBe('$4,200 · Dec 21')
+    expect(s.status).toBe('caution')
+    expect(s.headroom).toBe(-5800)
+    expect(s.weeksBelowReserve).toBe(1)
+  })
+
+  it('Willow home addition is short on cash: −$6,400 on Dec 28', () => {
+    const { summary: s } = assess(business, WILLOW_ADDITION)
+    expect(label(s)).toBe('\u2212$6,400 · Dec 28')
+    expect(s.status).toBe('short')
   })
 })

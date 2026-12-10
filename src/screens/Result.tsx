@@ -16,14 +16,17 @@ import { Tag } from '../components/Tag'
 import { HoldFundsSheet, MarkActiveSheet, ReleaseHoldSheet } from '../sheets/HoldSheets'
 import styles from './Result.module.css'
 
+/** Keep a date like "Dec 21" on one line. */
+const keep = (text: string) => text.replace(/ /g, '\u00a0')
+
 export function suggestionTitle(s: Suggestion, originalStart: string, originalDeposit: number): string {
   switch (s.kind) {
     case 'progress':
-      return `Move the progress payment to ${shortDate(jobWeekDate(s.terms.start, s.terms.progressWeek))} (job week ${s.terms.progressWeek})`
+      return `Move the progress payment to ${keep(shortDate(jobWeekDate(s.terms.start, s.terms.progressWeek)))} (job week ${s.terms.progressWeek})`
     case 'deposit':
       return `Ask for a ${s.terms.deposit}% deposit instead of ${originalDeposit}%`
     case 'start':
-      return `Start ${shortDate(s.terms.start)} instead of ${shortDate(originalStart)}`
+      return `Start ${keep(shortDate(s.terms.start))} instead of ${keep(shortDate(originalStart))}`
   }
 }
 

@@ -74,7 +74,7 @@ export const ACTIVE_JOBS: ActiveJobFixture[] = [
   },
 ]
 
-/** Saved assessment that is already in Projects when the demo starts. */
+/** Saved assessment that is already in Projects when the demo starts (within reserve). */
 export const OAK_DECK: Job = {
   name: 'Oak deck build',
   contract: 38_000,
@@ -88,6 +88,40 @@ export const OAK_DECK: Job = {
     { id: 'deposit', name: 'Deposit', percent: 10, week: 1 },
     { id: 'progress', name: 'Progress payment', percent: 40, week: 3 },
     { id: 'completion', name: 'Completion', percent: 50, week: 4 },
+  ],
+}
+
+/** Saved assessment that is below the reserve (yellow in Projects). */
+export const ASPEN_WINDOWS: Job = {
+  name: 'Aspen window replacement',
+  contract: 32_000,
+  start: '2026-12-14',
+  end: '2027-01-11',
+  costs: [
+    { id: 'materials', name: 'Windows and trim', amount: 16_000, from: 1, to: 1 },
+    { id: 'labor', name: 'Labor and subs', amount: 9_000, from: 2, to: 4 },
+  ],
+  payments: [
+    { id: 'deposit', name: 'Deposit', percent: 10, week: 1 },
+    { id: 'progress', name: 'Progress payment', percent: 40, week: 3 },
+    { id: 'completion', name: 'Completion', percent: 50, week: 4 },
+  ],
+}
+
+/** Saved assessment that is short on cash (red in Projects). */
+export const WILLOW_ADDITION: Job = {
+  name: 'Willow home addition',
+  contract: 96_000,
+  start: '2026-12-07',
+  end: '2027-02-01',
+  costs: [
+    { id: 'materials', name: 'Foundation and framing', amount: 24_000, from: 1, to: 2 },
+    { id: 'labor', name: 'Labor and subs', amount: 48_000, from: 3, to: 8 },
+  ],
+  payments: [
+    { id: 'deposit', name: 'Deposit', percent: 10, week: 1 },
+    { id: 'progress', name: 'Progress payment', percent: 40, week: 5 },
+    { id: 'completion', name: 'Completion', percent: 50, week: 8 },
   ],
 }
 

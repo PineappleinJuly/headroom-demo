@@ -34,6 +34,8 @@ All figures come from a small deterministic engine in `src/engine` (no AI, no ra
 closing(week) = closing(previous week) + money in − money out      (week 0 = $42,000 cash today)
 ```
 
+- **Saved assessments** in Projects at the start: Oak (within reserve), Aspen (below reserve, yellow row) and
+  Willow (short on cash, red row). Their results are computed, not stored.
 - **Existing business** (`src/data/fixtures.ts`): weekly money in and out from the three active jobs and overhead,
   for the 13 weeks from Mon Nov 30, 2026 to Mon Feb 22, 2027. This is the only invented data.
 - **A new job** is turned into weekly flows: each cost is split evenly across its weeks; each customer payment
@@ -55,6 +57,8 @@ The golden numbers below are checked in `src/engine/forecast.test.ts`.
 | … start moved to Jan 4 | $12,000 · Jan 18 | Within reserve |
 | … then 1 / 2 weeks late | $9,000 · Jan 25 / $8,000 · Feb 1 | Below reserve |
 | Oak deck build ($38k, Jan 4 – Feb 1) | $13,800 · Jan 11 ($3,800 above reserve) | Within reserve |
+| Aspen window replacement ($32k, Dec 14 – Jan 11) | $4,200 · Dec 21 ($5,800 below reserve) | Below reserve |
+| Willow home addition ($96k, Dec 7 – Feb 1) | −$6,400 · Dec 28 | Short on cash |
 
 ## Project structure
 
