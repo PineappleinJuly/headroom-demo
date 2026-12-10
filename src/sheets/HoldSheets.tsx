@@ -7,32 +7,62 @@ import type { Hold } from '../app/types'
 import { Button } from '../components/Button'
 import { RelayPanel } from '../components/Bits'
 import { Sheet, SheetActions, SheetText } from '../components/Sheet'
+import { Tag } from '../components/Tag'
+import type { Summary } from '../engine/status'
+import styles from './HoldSheets.module.css'
 
 const HOLD_NOTE = 'Held funds stay in your account but are not available to spend. Release anytime.'
+
+/** Warning shown before activating a job that is below the reserve or short on cash. */
+function RiskWarning({ summary, reserve }: { summary: Summary; reserve: number }) {
+  if (summary.status === 'ok') return null
+  const when = `${money(summary.lowest.closing)} on ${shortDate(summary.lowest.date)}`
+  return (
+    <div className={`${styles.warning} ${styles[summary.status]}`} role="alert">
+      <Tag status={summary.status} className={styles.tagOnTint} />
+      <p className={styles.warningTitle}>
+        {summary.status === 'short' ? 'This job leaves you short on cash.' : 'This job takes cash below your reserve.'}
+      </p>
+      <p className={styles.warningText}>
+        {summary.status === 'short'
+          ? `Lowest balance ${when}. Cash is below $0 for ${summary.weeksBelowZero} of 13 weeks.`
+          : `Lowest balance ${when}, ${money(reserve - summary.lowest.closing)} under your ${money(reserve)} reserve, for ${summary.weeksBelowReserve} of 13 weeks.`}
+      </p>
+    </div>
+  )
+}
 
 export function MarkActiveSheet({
   open,
   name,
   plan,
+  summary,
+  reserve,
   onClose,
   onConfirm,
 }: {
   open: boolean
   name: string
   plan: Hold | null
+  /** The job's assessment; below reserve or short on cash shows a warning. */
+  summary?: Summary
+  reserve?: number
   onClose: () => void
   onConfirm: (withHold: boolean) => void
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={`Mark ${name} as active?`}>
       <SheetText>It will count in your Home overview and 13-week forecast.</SheetText>
+      {summary && reserve != null && <RiskWarning summary={summary} reserve={reserve} />}
       {plan && (
         <RelayPanel title="Hold funds in Relay">
           {holdSentence(plan)} {HOLD_NOTE}
         </RelayPanel>
       )}
       <SheetActions>
-        {plan && <Button onClick={() => onConfirm(true)}>Mark active and hold funds</Button>}
+        {plan && (
+          <Button onClick={() => onConfirm(true)}>Mark active and hold funds</Button>
+        )}
         <Button variant={plan ? 'sheetSecondary' : 'primary'} onClick={() => onConfirm(false)}>
           Mark active only
         </Button>

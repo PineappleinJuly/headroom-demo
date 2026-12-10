@@ -132,3 +132,23 @@ Each screen background keeps its base gradient (teal, risk, caution) and adds on
   paper-like material.
 
 Risk and caution use the same layers with warm tints. Cards stay flat (no shadow), as in the design system.
+
+## Projects, comparison, unsaved work and warnings (after review)
+
+- **Projects:** one card per project (white, radius 16, padding 16/20, 8 apart), grouped under "Drafts",
+  "Assessments" and "Active jobs" (14 Bold, #4B5563). The status dot is replaced by the status tag at the top
+  right. Below-reserve and short-on-cash cards use their status surface (#F9F4DC, #FEE2E2) with the tag on white;
+  within-reserve cards stay white. Tapping anywhere on a card (except its buttons) opens or closes it. A long list
+  stays vertical; horizontal carousels hide items and make projects hard to find and compare.
+- **Original vs your terms:** only changed terms get a row ("Start  Dec 7 → Jan 4"); unchanged terms collapse into
+  one muted line ("Unchanged: deposit 10%, progress week 4"); a divider, then the outcome: "Lowest balance
+  −$4,000 → $12,000" and the two status tags. With nothing changed yet, one line invites changing a term.
+- **Unsaved work:** leaving with unsaved changes asks first, by button or edge swipe:
+  Edit costs / Edit payments ("Save your changes?": Save changes / Discard changes), a new check's result X
+  ("Save this check?": Save to Projects / Discard), and new terms on a saved assessment ("Save your new terms?":
+  Save to Projects / Discard changes). Steps 1–3 keep "Save your progress?". Unfinished new-job work is kept as a
+  draft if the page is reloaded.
+- **Mark as active warning:** for a below-reserve or short-on-cash job the sheet shows a tinted warning with the
+  status tag, the lowest balance and date, and the weeks below the reserve or below $0.
+- **Low point:** the halo around the chart's lowest point pulses softly twice when the chart comes into view,
+  then stays still (off with Reduce Motion).

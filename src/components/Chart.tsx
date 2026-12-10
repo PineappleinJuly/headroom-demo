@@ -90,6 +90,23 @@ function labelIndexes(n: number): number[] {
 export function Chart({ points, reserve, height, variant, without, label }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(305)
+  // The low point's halo pulses softly twice when the chart comes into view (once per visit).
+  const [pulse, setPulse] = useState(false)
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setPulse(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.6 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const gradId = useId()
 
   useLayoutEffect(() => {
@@ -211,6 +228,7 @@ export function Chart({ points, reserve, height, variant, without, label }: Prop
 
         <g className={styles.low}>
           <circle cx={lowX} cy={lowY} r={14} fill={lowColor} fillOpacity={0.16} />
+          {pulse && <circle cx={lowX} cy={lowY} r={14} fill={lowColor} className={styles.pulse} />}
           <circle cx={lowX} cy={lowY} r={6} fill="#fff" stroke={lowColor} strokeWidth={2} />
           <circle cx={lowX} cy={lowY} r={3} fill={lowColor} />
           <text x={lowLabel.x} y={lowLabel.y} textAnchor={lowLabel.anchor} className={styles.annotation}>

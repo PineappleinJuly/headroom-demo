@@ -163,7 +163,13 @@ function load(): AppState {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as AppState
-      if (parsed.version === VERSION) return parsed
+      if (parsed.version === VERSION) {
+        // The app always reopens on Home, so keep unfinished new-job work as a draft in Projects.
+        const flow = parsed.flow
+        const resumable =
+          flow?.dirty && (!flow.projectId || parsed.projects.find((p) => p.id === flow.projectId)?.kind === 'draft')
+        return resumable ? reducer(parsed, { type: 'saveDraft' }) : { ...parsed, flow: null }
+      }
     }
   } catch {
     // Storage can be unavailable (private mode); start fresh.

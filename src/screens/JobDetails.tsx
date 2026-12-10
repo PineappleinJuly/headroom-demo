@@ -2,7 +2,7 @@ import { useEffect, useId } from 'react'
 import { dateParts, makeDate, type ISODate } from '../engine/dates'
 import { plural } from '../engine/format'
 import { checkDetails, FIELDS } from '../app/jobForm'
-import { useNav } from '../app/navigator'
+import { useLeaveGuard, useNav } from '../app/navigator'
 import { useStore } from '../app/store'
 import type { JobForm } from '../app/types'
 import { Button } from '../components/Button'
@@ -23,6 +23,11 @@ export function JobDetails() {
   const { state, dispatch } = useStore()
   const nav = useNav()
   const { requestClose, sheet } = useCloseFlow()
+  // Swiping back from step 1 leaves the flow, so it behaves like the close button.
+  useLeaveGuard(() => {
+    requestClose()
+    return false
+  })
   const ids = { name: useId(), contract: useId(), start: useId(), end: useId() }
 
   useEffect(() => {

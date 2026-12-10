@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { UnsavedSheet } from './UnsavedSheet'
 import { jobWeekDate, shortDate } from '../engine/dates'
 import { money, parseMoney, percent } from '../engine/format'
 import type { CostLine } from '../engine/forecast'
 import { checkDetails } from '../app/jobForm'
-import { useNav } from '../app/navigator'
+import { useLeaveGuard, useNav } from '../app/navigator'
 import { newId, useStore } from '../app/store'
 import { Button } from '../components/Button'
 import { LineItem } from '../components/Bits'
@@ -22,6 +23,14 @@ export function EditCosts() {
   const form = state.flow?.form
   const [rows, setRows] = useState<CostLine[]>(() => form?.costs ?? [])
   const [edited, setEdited] = useState<Set<string>>(() => new Set(form?.costsEdited ? rows.map((r) => r.id) : []))
+  const [leaving, setLeaving] = useState(false)
+  const dirty = !!form && JSON.stringify(rows) !== JSON.stringify(form.costs)
+  // Cancel or an edge swipe with unsaved edits asks first.
+  useLeaveGuard(() => {
+    if (!dirty) return true
+    setLeaving(true)
+    return false
+  })
   if (!form) return null
 
   const { duration: jobWeeks, start } = checkDetails(form)
@@ -44,7 +53,7 @@ export function EditCosts() {
 
   const save = () => {
     dispatch({ type: 'updateForm', patch: { costs: rows, costsEdited: true } })
-    nav.pop()
+    nav.pop({ force: true })
   }
 
   return (
@@ -141,6 +150,22 @@ export function EditCosts() {
           Save
         </Button>
       </Block>
+      <UnsavedSheet
+        open={leaving}
+        title="Save your changes?"
+        text="You changed the costs but haven’t saved them. If you leave now, the changes will be lost."
+        saveLabel="Save changes"
+        canSave={!invalid}
+        onSave={() => {
+          setLeaving(false)
+          save()
+        }}
+        onDiscard={() => {
+          setLeaving(false)
+          nav.pop({ force: true })
+        }}
+        onClose={() => setLeaving(false)}
+      />
     </Screen>
   )
 }

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { shortDate } from '../engine/dates'
 import { money } from '../engine/format'
-import { STATUS_LABEL } from '../engine/status'
 import { useNav } from '../app/navigator'
 import { sortProjects, viewProject, type ProjectView } from '../app/projectView'
 import { useStore } from '../app/store'
@@ -11,7 +10,7 @@ import { AppHeader } from '../components/Header'
 import { Block, Card, Screen } from '../components/Screen'
 import { Sheet, SheetActions, SheetText } from '../components/Sheet'
 import { TabBar } from '../components/TabBar'
-import { StatusDot } from '../components/Tag'
+import { Tag } from '../components/Tag'
 import { ConnectFirstSheet, DemoSheet } from '../sheets/AppSheets'
 import { HoldFundsSheet, MarkActiveSheet, ReleaseHoldSheet } from '../sheets/HoldSheets'
 import styles from './Projects.module.css'
@@ -78,28 +77,43 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
             </div>
           </Card>
         ) : (
-          <ul className={styles.list}>
-            {views.map((v) => (
-              <ProjectRow
-                key={v.project.id}
-                view={v}
-                open={open === v.project.id}
-                onToggle={() => {
-                  if (v.project.kind === 'draft') {
-                    dispatch({ type: 'resumeDraft', id: v.project.id })
-                    const step = v.project.step
-                    nav.push({ name: step === 1 ? 'job' : step === 2 ? 'costs' : 'payments' })
-                    return
-                  }
-                  setOpen(open === v.project.id ? null : v.project.id)
-                }}
-                onDetails={() => nav.push({ name: 'result', projectId: v.project.id })}
-                onMarkActive={() => show({ kind: 'markActive', id: v.project.id })}
-                onRelease={() => show({ kind: 'release', id: v.project.id })}
-                onHold={() => show({ kind: 'hold', id: v.project.id })}
-              />
-            ))}
-          </ul>
+          <div className={styles.groups}>
+            {(
+              [
+                ['Drafts', views.filter((v) => v.draft)],
+                ['Assessments', views.filter((v) => !v.draft && !v.active)],
+                ['Active jobs', views.filter((v) => v.active)],
+              ] as const
+            )
+              .filter(([, list]) => list.length > 0)
+              .map(([title, list]) => (
+                <section key={title} className={styles.group} aria-label={title}>
+                  <h2 className={styles.groupTitle}>{title}</h2>
+                  <ul className={styles.list}>
+                    {list.map((v) => (
+                      <ProjectRow
+                        key={v.project.id}
+                        view={v}
+                        open={open === v.project.id}
+                        onToggle={() => {
+                          if (v.project.kind === 'draft') {
+                            dispatch({ type: 'resumeDraft', id: v.project.id })
+                            const step = v.project.step
+                            nav.push({ name: step === 1 ? 'job' : step === 2 ? 'costs' : 'payments' })
+                            return
+                          }
+                          setOpen(open === v.project.id ? null : v.project.id)
+                        }}
+                        onDetails={() => nav.push({ name: 'result', projectId: v.project.id })}
+                        onMarkActive={() => show({ kind: 'markActive', id: v.project.id })}
+                        onRelease={() => show({ kind: 'release', id: v.project.id })}
+                        onHold={() => show({ kind: 'hold', id: v.project.id })}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+          </div>
         )}
       </Block>
 
@@ -116,6 +130,8 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
         open={sheet?.kind === 'markActive'}
         name={target?.name ?? ''}
         plan={target?.holdPlan ?? null}
+        summary={target?.assessment?.summary}
+        reserve={derived.business.reserve}
         onClose={close}
         onConfirm={(withHold) => {
           if (!target) return
@@ -170,17 +186,25 @@ function ProjectRow({
   const { project, status, assessment, active, hold } = view
   const s = assessment?.summary
   const expanded = open && !view.draft
-  const tint = expanded && status ? styles[`tint_${status}`] : ''
+  // Only the exceptions are tinted; within-reserve cards stay white. The tag carries the words.
+  const tinted = status === 'caution' || status === 'short'
 
   return (
-    <li className={`${styles.row} ${tint}`}>
+    <li
+      className={`${styles.card} ${tinted ? styles[`tint_${status}`] : ''}`}
+      onClick={(e) => {
+        // Tapping anywhere on the card toggles it, except its action buttons.
+        const button = (e.target as HTMLElement).closest('button')
+        if (button && !button.hasAttribute('data-row-header')) return
+        onToggle()
+      }}
+    >
       <button
         type="button"
-        className={styles.rowHeader}
-        onClick={onToggle}
+        data-row-header
+        className={styles.cardHeader}
         aria-expanded={view.draft ? undefined : expanded}
       >
-        <StatusDot status={view.draft ? 'draft' : status!} />
         <span className={styles.rowText}>
           <span className={styles.name}>{view.name}</span>
           <span className={styles.sub}>
@@ -192,12 +216,12 @@ function ProjectRow({
             </span>
           </span>
         </span>
-        {status && !view.draft && <span className="visually-hidden">{STATUS_LABEL[status]}</span>}
+        {status && !view.draft && <Tag status={status} className={tinted ? styles.tagOnTint : undefined} />}
       </button>
 
       {expanded && s && (
         <div className={styles.expanded}>
-          <Details indent>
+          <Details>
             <DetailRow
               label="Lowest closing balance"
               value={`${money(s.lowest.closing)} · ${shortDate(s.lowest.date)}`}
@@ -216,7 +240,7 @@ function ProjectRow({
             <DetailRow label="In Home overview" value={active ? 'Yes' : 'Not yet'} />
           </Details>
           <div className={styles.actions}>
-            <Button variant="secondaryWhite" onClick={onDetails}>
+            <Button variant={tinted ? 'secondaryWhite' : 'secondary'} onClick={onDetails}>
               View details
             </Button>
             {!active ? (

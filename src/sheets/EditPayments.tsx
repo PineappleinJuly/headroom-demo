@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { UnsavedSheet } from './UnsavedSheet'
 import { jobWeekDate, shortDate } from '../engine/dates'
 import { money } from '../engine/format'
 import { paymentAmount, type PaymentLine } from '../engine/forecast'
 import { checkDetails } from '../app/jobForm'
-import { useNav } from '../app/navigator'
+import { useLeaveGuard, useNav } from '../app/navigator'
 import { newId, useStore } from '../app/store'
 import { Button } from '../components/Button'
 import { LineItem } from '../components/Bits'
@@ -23,6 +24,14 @@ export function EditPayments() {
   const form = state.flow?.form
   const [rows, setRows] = useState<PaymentLine[]>(() => form?.payments ?? [])
   const [edited, setEdited] = useState<Set<string>>(() => new Set(form?.paymentsEdited ? rows.map((r) => r.id) : []))
+  const [leaving, setLeaving] = useState(false)
+  const dirty = !!form && JSON.stringify(rows) !== JSON.stringify(form.payments)
+  // Cancel or an edge swipe with unsaved edits asks first.
+  useLeaveGuard(() => {
+    if (!dirty) return true
+    setLeaving(true)
+    return false
+  })
   if (!form) return null
 
   const { contract, duration, start } = checkDetails(form)
@@ -44,7 +53,7 @@ export function EditPayments() {
 
   const save = () => {
     dispatch({ type: 'updateForm', patch: { payments: rows, paymentsEdited: true } })
-    nav.pop()
+    nav.pop({ force: true })
   }
 
   return (
@@ -129,6 +138,22 @@ export function EditPayments() {
           Save
         </Button>
       </Block>
+      <UnsavedSheet
+        open={leaving}
+        title="Save your changes?"
+        text="You changed the payments but haven’t saved them. If you leave now, the changes will be lost."
+        saveLabel="Save changes"
+        canSave={valid}
+        onSave={() => {
+          setLeaving(false)
+          save()
+        }}
+        onDiscard={() => {
+          setLeaving(false)
+          nav.pop({ force: true })
+        }}
+        onClose={() => setLeaving(false)}
+      />
     </Screen>
   )
 }

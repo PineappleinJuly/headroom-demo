@@ -23,27 +23,3 @@
 .short {
   background: var(--status-short-surface);
 }
-
-.dot {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.dot_ok {
-  background: var(--data-line);
-}
-
-.dot_caution {
-  background: var(--status-caution);
-}
-
-.dot_short {
-  background: var(--marker-red);
-}
-
-.dot_draft {
-  background: var(--prefilled);
-}

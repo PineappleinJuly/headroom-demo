@@ -5,7 +5,7 @@ import { jobDuration, paymentAmount } from '../engine/forecast'
 import { applyTerms, assess, DEPOSIT_LIMIT, lateTest, termsOf, type Terms } from '../engine/scenarios'
 import { STATUS_LABEL, type Summary } from '../engine/status'
 import { formToJob } from '../app/jobForm'
-import { useNav } from '../app/navigator'
+import { useLeaveGuard, useNav } from '../app/navigator'
 import { newId, useStore } from '../app/store'
 import { Button } from '../components/Button'
 import { CardTitle, DetailRow, Details, Figure, InfoButton } from '../components/Bits'
@@ -15,6 +15,7 @@ import { TaskHeader } from '../components/Header'
 import { Block, Card, Divider, Screen } from '../components/Screen'
 import { Sheet, SheetActions, SheetText } from '../components/Sheet'
 import { Tag } from '../components/Tag'
+import { UnsavedSheet } from '../sheets/UnsavedSheet'
 import styles from './Adjust.module.css'
 
 const LAST_START = addWeeks(WEEK0, 12)
@@ -41,6 +42,19 @@ export function Adjust() {
   const scrollRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const termsRef = useRef<HTMLDivElement>(null)
+  const [leaving, setLeaving] = useState(false)
+
+  // Terms explored on a saved assessment are lost on leaving unless saved, so ask first.
+  // (In a new check, going back keeps the terms; closing the result asks instead.)
+  const savedProject = flow?.projectId ? state.projects.find((p) => p.id === flow.projectId) : undefined
+  const unsavedTerms =
+    !!flow?.terms && savedProject?.kind === 'assessment' &&
+    JSON.stringify(flow.terms) !== JSON.stringify(termsOf(formToJob(flow.form)))
+  useLeaveGuard(() => {
+    if (!unsavedTerms) return true
+    setLeaving(true)
+    return false
+  })
 
   useEffect(() => {
     if (!state.seen.aboutEstimate) dispatch({ type: 'markSeen', key: 'aboutEstimate' })
@@ -199,41 +213,71 @@ export function Adjust() {
       <Block>
         <Card>
           <CardTitle>Original vs your terms</CardTitle>
-          <ul className={styles.changes}>
-            {[
-              ['Start', shortDate(base.start), shortDate(terms.start)],
-              ['Deposit', `${base.deposit}%`, `${terms.deposit}%`],
-              ['Progress', `Week ${base.progressWeek}`, `Week ${terms.progressWeek}`],
-              ['Lowest', money(o.lowest.closing), money(s.lowest.closing)],
-            ].map(([label, before, after]) => {
-              const changed = before !== after
+          {(() => {
+            const rows = [
+              { label: 'Start', unchanged: 'start', before: shortDate(base.start), after: shortDate(terms.start) },
+              { label: 'Deposit', unchanged: 'deposit', before: `${base.deposit}%`, after: `${terms.deposit}%` },
+              {
+                label: 'Progress',
+                unchanged: 'progress',
+                before: `Week ${base.progressWeek}`,
+                after: `Week ${terms.progressWeek}`,
+              },
+            ]
+            const changed = rows.filter((r) => r.before !== r.after)
+            const same = rows.filter((r) => r.before === r.after)
+            if (changed.length === 0) {
               return (
-                <li
-                  key={label}
-                  className={`${styles.change} ${changed ? styles.changed : ''}`}
-                  aria-label={changed ? `${label}: ${before} to ${after}` : `${label}: ${after}, unchanged`}
-                >
-                  <span className={styles.changeLabel}>{label}</span>
-                  <span className={styles.before}>{before}</span>
-                  <span className={styles.arrow} aria-hidden="true">
-                    →
-                  </span>
-                  <span className={styles.after}>{after}</span>
-                </li>
+                <p className={styles.noChange}>
+                  Same as the original terms. Change the deposit, progress week or start date above to compare.
+                </p>
               )
-            })}
-            <li
-              className={`${styles.change} ${styles.changeStatus}`}
-              aria-label={`Status: ${STATUS_LABEL[o.status]} to ${STATUS_LABEL[s.status]}`}
-            >
-              <span className={styles.changeLabel}>Status</span>
-              <Tag status={o.status} className={styles.before} />
-              <span className={styles.arrow} aria-hidden="true">
-                →
-              </span>
-              <Tag status={s.status} className={styles.after} />
-            </li>
-          </ul>
+            }
+            return (
+              <>
+                <ul className={styles.changes}>
+                  {changed.map((r) => (
+                    <li key={r.label} className={styles.change} aria-label={`${r.label}: ${r.before} to ${r.after}`}>
+                      <span className={styles.changeLabel}>{r.label}</span>
+                      <span className={styles.before}>{r.before}</span>
+                      <span className={styles.arrow} aria-hidden="true">
+                        →
+                      </span>
+                      <span className={styles.after}>{r.after}</span>
+                    </li>
+                  ))}
+                </ul>
+                {same.length > 0 && (
+                  <p className={styles.unchanged}>
+                    Unchanged: {same.map((r) => `${r.unchanged} ${r.after.toLowerCase()}`).join(', ')}
+                  </p>
+                )}
+                <Divider />
+                <div className={styles.outcome}>
+                  <div className={styles.outcomeRow}>
+                    <span className={styles.changeLabel}>Lowest balance</span>
+                    <span className={styles.outcomeValues}>
+                      <span className={styles.before}>{money(o.lowest.closing)}</span>
+                      <span className={styles.arrow} aria-hidden="true">
+                        →
+                      </span>
+                      <span className={styles.afterStrong}>{money(s.lowest.closing)}</span>
+                    </span>
+                  </div>
+                  <div
+                    className={styles.outcomeTags}
+                    aria-label={`Status: ${STATUS_LABEL[o.status]} to ${STATUS_LABEL[s.status]}`}
+                  >
+                    <Tag status={o.status} />
+                    <span className={styles.arrow} aria-hidden="true">
+                      →
+                    </span>
+                    <Tag status={s.status} />
+                  </div>
+                </div>
+              </>
+            )
+          })()}
         </Card>
       </Block>
 
@@ -261,6 +305,23 @@ export function Adjust() {
       <Block>
         <Button onClick={save}>Save to Projects</Button>
       </Block>
+
+      <UnsavedSheet
+        open={leaving}
+        title="Save your new terms?"
+        text={`You changed the terms for ${original.name} but haven’t saved them. If you leave now, the changes will be lost.`}
+        saveLabel="Save to Projects"
+        onSave={() => {
+          setLeaving(false)
+          save()
+        }}
+        onDiscard={() => {
+          setLeaving(false)
+          dispatch({ type: 'setTerms', terms: null })
+          nav.pop({ force: true })
+        }}
+        onClose={() => setLeaving(false)}
+      />
 
       <Sheet open={aboutOpen} onClose={() => setAboutOpen(false)} title="About this estimate">
         <SheetText>A forecast is not a guarantee. Payment limits vary by state; this is not legal approval.</SheetText>

@@ -15,6 +15,7 @@ import { Block, Card, Divider, Screen } from '../components/Screen'
 import { TabBar } from '../components/TabBar'
 import { Tag } from '../components/Tag'
 import { HoldFundsSheet, MarkActiveSheet, ReleaseHoldSheet } from '../sheets/HoldSheets'
+import { UnsavedSheet } from '../sheets/UnsavedSheet'
 import styles from './Result.module.css'
 
 /** Keep a date like "Dec 21" on one line. */
@@ -40,7 +41,7 @@ export function Result({ projectId }: { projectId?: string }) {
   const nav = useNav()
   const scenario: Scenario = useMemo(() => (projectId ? { kind: 'project', id: projectId } : { kind: 'flow' }), [projectId])
   const resolved = useScenario(scenario)
-  const [sheet, setSheet] = useState<'markActive' | 'release' | 'hold' | null>(null)
+  const [sheet, setSheet] = useState<'markActive' | 'release' | 'hold' | 'unsaved' | null>(null)
   const ideas = useMemo(
     () => (resolved?.job && resolved.result.summary.status === 'short' ? suggestions(resolved.business, resolved.job) : []),
     [resolved],
@@ -54,8 +55,13 @@ export function Result({ projectId }: { projectId?: string }) {
   const background = status === 'short' ? 'risk' : status === 'caution' ? 'caution' : 'teal'
   const lineSuffix = saved && view ? ` · ${view.active ? 'Active' : 'Assessed'}` : ''
 
+  // Closing a new check that is not saved yet asks first (save to Projects or discard).
   const close = () => {
     if (saved) return nav.pop()
+    setSheet('unsaved')
+  }
+  const discard = () => {
+    setSheet(null)
     nav.reset(nav.stack[0])
     dispatch({ type: 'discardFlow' })
   }
@@ -127,12 +133,30 @@ export function Result({ projectId }: { projectId?: string }) {
     </div>
   )
 
+  const unsavedSheet = !saved && (
+    <UnsavedSheet
+      open={sheet === 'unsaved'}
+      title="Save this check?"
+      text={`${name} isn’t saved yet. If you close now, this check will be lost.`}
+      saveLabel="Save to Projects"
+      discardLabel="Discard"
+      onSave={() => {
+        setSheet(null)
+        saveToProjects()
+      }}
+      onDiscard={discard}
+      onClose={() => setSheet(null)}
+    />
+  )
+
   const sheets = view && (
     <>
       <MarkActiveSheet
         open={sheet === 'markActive'}
         name={name}
         plan={view.holdPlan}
+        summary={s}
+        reserve={resolved.business.reserve}
         onClose={() => setSheet(null)}
         onConfirm={(withHold) => {
           dispatch({ type: 'markActive', id: view.project.id, hold: withHold ? view.holdPlan : null })
@@ -262,6 +286,7 @@ export function Result({ projectId }: { projectId?: string }) {
 
         <Block>{primary}</Block>
         {sheets}
+        {unsavedSheet}
       </Screen>
     )
   }
@@ -304,6 +329,7 @@ export function Result({ projectId }: { projectId?: string }) {
       </Block>
       <Block className={styles.primaryGap}>{primary}</Block>
       {sheets}
+      {unsavedSheet}
     </Screen>
   )
 }

@@ -68,3 +68,22 @@
   color: var(--muted);
   white-space: nowrap;
 }
+
+/* Soft halo around the low point: two gentle pulses after the line has drawn, then still. */
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: pulse 1.6s ease-out 900ms 2;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.28;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
