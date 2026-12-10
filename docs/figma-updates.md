@@ -55,3 +55,8 @@ inputs, the demo shows the computed number. These are the frames to update so Fi
   a week", step 3 "Dec 28 · 40% of contract", the missing state "50% of contract · no date set", the adjust
   stepper "Week 2 · Dec 14", and the suggestion "Move the progress payment to Dec 14 (job week 2)".
   Dates follow the start date, so moving the start moves them too.
+
+## Result headline spacing
+
+- Headline to job name is **16px** on every result screen (03, 03b, 03c, 03d), up from 12. "cash gap." has
+  descenders (g, p) that made 12 look tight; one value keeps the result screens consistent.

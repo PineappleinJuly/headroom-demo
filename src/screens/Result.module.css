@@ -2,7 +2,7 @@
 .resultHeaderShort {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px; /* headline to job name, all result screens */
   padding: 16px var(--page-margin);
 }
 
@@ -10,7 +10,7 @@
 .resultHeader {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   padding: var(--page-margin);
 }
 
