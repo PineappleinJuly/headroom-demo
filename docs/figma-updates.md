@@ -118,3 +118,17 @@ in this table only use 8px side padding (10 elsewhere). "Within reserve" now has
 The three-column table became a list: one row per term, "label · original → yours" on one shared grid, so every
 arrow and value lines up. Changed values are bold ink; unchanged ones stay muted. The status row shows both tags
 with an arrow. The gray "Your terms" column is gone, which removes the crowding.
+
+## Background lighting (after review)
+
+Each screen background keeps its base gradient (teal, risk, caution) and adds one lighting model
+(`--bg-teal` etc. in `src/styles/tokens.css`):
+
+- **Key light:** soft daylight from above the top-left corner (white 62%, 640 × 460 ellipse at 8%, −90px).
+- **Fill light:** faint bounce from the right (white-tinted 26%, 360 × 520 ellipse at 112%, 32%).
+- **Occlusion:** light falling off toward the bottom (dark tint 34%, 150% × 46% ellipse at 50%, 108%), so the
+  white cards read as floating above it.
+- **Grain:** barely visible fractal noise in soft-light blend, removing banding and giving the surface a matte,
+  paper-like material.
+
+Risk and caution use the same layers with warm tints. Cards stay flat (no shadow), as in the design system.

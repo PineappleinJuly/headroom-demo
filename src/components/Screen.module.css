@@ -26,16 +26,23 @@
   padding-bottom: calc(24px + var(--safe-bottom-extra, 0px));
 }
 
+.teal,
+.risk,
+.caution {
+  /* Grain blends softly into the light; the light layers sit on the base gradient. */
+  background-blend-mode: soft-light, normal, normal, normal, normal;
+}
+
 .teal {
-  background: var(--bg-teal);
+  background-image: var(--bg-teal);
 }
 
 .risk {
-  background: var(--bg-risk);
+  background-image: var(--bg-risk);
 }
 
 .caution {
-  background: var(--bg-caution);
+  background-image: var(--bg-caution);
 }
 
 /* Content scrolls under the floating tab bar. */
