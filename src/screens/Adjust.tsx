@@ -199,37 +199,41 @@ export function Adjust() {
       <Block>
         <Card>
           <CardTitle>Original vs your terms</CardTitle>
-          <div className={styles.compare} role="table" aria-label="Original terms compared with your terms">
-            <div className={styles.colLabels} role="rowgroup">
-              <span className={styles.cellHead} />
-              {['Start', 'Deposit', 'Progress', 'Lowest'].map((l) => (
-                <span key={l} className={styles.cellLabel}>
-                  {l}
-                </span>
-              ))}
-              <span className={`${styles.cellLabel} ${styles.cellStatus}`}>Status</span>
-            </div>
-            <div className={styles.colOriginal}>
-              <span className={`${styles.cellHead} ${styles.headMuted}`}>Original</span>
-              <span className={styles.cell}>{shortDate(base.start)}</span>
-              <span className={styles.cell}>{base.deposit}%</span>
-              <span className={styles.cell}>Week {base.progressWeek}</span>
-              <span className={styles.cell}>{money(o.lowest.closing)}</span>
-              <span className={`${styles.cell} ${styles.cellStatus}`}>
-                <Tag status={o.status} />
+          <ul className={styles.changes}>
+            {[
+              ['Start', shortDate(base.start), shortDate(terms.start)],
+              ['Deposit', `${base.deposit}%`, `${terms.deposit}%`],
+              ['Progress', `Week ${base.progressWeek}`, `Week ${terms.progressWeek}`],
+              ['Lowest', money(o.lowest.closing), money(s.lowest.closing)],
+            ].map(([label, before, after]) => {
+              const changed = before !== after
+              return (
+                <li
+                  key={label}
+                  className={`${styles.change} ${changed ? styles.changed : ''}`}
+                  aria-label={changed ? `${label}: ${before} to ${after}` : `${label}: ${after}, unchanged`}
+                >
+                  <span className={styles.changeLabel}>{label}</span>
+                  <span className={styles.before}>{before}</span>
+                  <span className={styles.arrow} aria-hidden="true">
+                    →
+                  </span>
+                  <span className={styles.after}>{after}</span>
+                </li>
+              )
+            })}
+            <li
+              className={`${styles.change} ${styles.changeStatus}`}
+              aria-label={`Status: ${STATUS_LABEL[o.status]} to ${STATUS_LABEL[s.status]}`}
+            >
+              <span className={styles.changeLabel}>Status</span>
+              <Tag status={o.status} className={styles.before} />
+              <span className={styles.arrow} aria-hidden="true">
+                →
               </span>
-            </div>
-            <div className={styles.colYours}>
-              <span className={styles.cellHead}>Your terms</span>
-              <span className={styles.cellBold}>{shortDate(terms.start)}</span>
-              <span className={styles.cellBold}>{terms.deposit}%</span>
-              <span className={styles.cellBold}>Week {terms.progressWeek}</span>
-              <span className={styles.cellBold}>{money(s.lowest.closing)}</span>
-              <span className={`${styles.cell} ${styles.cellStatus}`}>
-                <Tag status={s.status} />
-              </span>
-            </div>
-          </div>
+              <Tag status={s.status} className={styles.after} />
+            </li>
+          </ul>
         </Card>
       </Block>
 

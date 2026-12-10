@@ -3,6 +3,7 @@ import qrcode from 'qrcode-generator'
 import { NavProvider, SHEET_ROUTES, useNav, type Route } from './navigator'
 import { StoreProvider, useStore } from './store'
 import { StatusBar } from './StatusBar'
+import { LiquidGlassFilter } from '../components/LiquidGlass'
 import styles from './PhoneFrame.module.css'
 import motion from './motion.module.css'
 import { Home } from '../screens/Home'
@@ -172,6 +173,7 @@ function Stage() {
       <div className={styles.deviceSlot} style={{ width: DEVICE_W * scale, height: DEVICE_H * scale }}>
         <div className={styles.device} style={{ transform: scale === 1 ? undefined : `scale(${scale})` }}>
           <div id="phone-viewport" className={styles.viewport}>
+            <LiquidGlassFilter />
             <StatusBar />
             <Router />
           </div>

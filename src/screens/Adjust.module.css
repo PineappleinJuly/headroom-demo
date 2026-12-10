@@ -49,81 +49,63 @@
   white-space: nowrap;
 }
 
-.compare {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-}
-
-/* Status tags in the table: 8px side padding so they sit inside the columns with room on both sides. */
-.compare .cellStatus > span {
-  padding: 0 8px;
-}
-
-.colLabels {
-  display: flex;
-  flex-direction: column;
-  width: 60px;
-  flex-shrink: 0;
-}
-
-.colOriginal,
-.colYours {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-/* "Your terms" is highlighted by its background only, so both columns center the same way. */
-.colYours {
-  border-radius: var(--r-input);
-  background: var(--surface);
-}
-
-.cellHead {
-  height: 32px;
-  display: flex;
+/* Original vs your terms: one row per term, "original → yours". Changed values are bold ink,
+   unchanged ones stay muted, so what moved stands out without a highlighted column. */
+.changes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* One grid for every row, so all arrows and values line up. */
+  grid-template-columns: auto 1fr 24px auto;
+  grid-auto-rows: 40px;
   align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-strong);
 }
 
-.headMuted {
-  color: var(--muted);
-}
-
-.cellLabel,
-.cell,
-.cellBold {
-  height: 44px;
-  display: flex;
-  align-items: center;
+.change {
+  display: contents;
   font-size: 14px;
+}
+
+.change > * {
   white-space: nowrap;
 }
 
-.cellLabel {
+.changeLabel {
+  font-size: 14px;
   font-weight: 400;
   color: var(--muted);
 }
 
-.cell {
-  justify-content: center;
+.before,
+.after {
+  justify-self: end;
+  font-size: 14px;
   font-weight: 500;
+  color: var(--muted);
+}
+
+.arrow {
+  font-size: 14px;
+  color: var(--prefilled);
+  text-align: center;
+}
+
+.changed .before {
   color: var(--text-strong);
 }
 
-.cellBold {
-  justify-content: center;
+.changed .after {
   font-weight: 700;
   color: var(--text-strong);
 }
 
-.cellStatus {
-  height: 48px;
+/* Status tags keep their own type and colors. */
+.changeStatus .before,
+.changeStatus .after {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-strong);
 }
 
 .lateGroup {

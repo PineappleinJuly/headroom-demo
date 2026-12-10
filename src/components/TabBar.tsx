@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { GlassSurface } from './LiquidGlass'
 import homeIcon from '../assets/figma/tab-home.svg'
 import cashIcon from '../assets/figma/tab-cash.svg'
 import projectsIcon from '../assets/figma/tab-projects.svg'
@@ -14,9 +15,25 @@ const TABS: { id: TabId; label: string; icon: string; built: boolean }[] = [
   { id: 'payments', label: 'Payments', icon: paymentsIcon, built: false },
 ]
 
+// Remembered across screens so the capsule can spring from the last tab to the new one.
+let lastIndex: number | null = null
+
 /** Floating glass tab bar. Cash and Payments are shown but not built in this demo. */
 export function TabBar({ active, onSelect }: { active: TabId; onSelect: (tab: 'home' | 'projects') => void }) {
   const [notice, setNotice] = useState(false)
+  const index = TABS.findIndex((t) => t.id === active)
+  const [shown, setShown] = useState(lastIndex ?? index)
+  const [moving, setMoving] = useState(false)
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      setMoving(shown !== index)
+      setShown(index)
+    })
+    lastIndex = index
+    return () => cancelAnimationFrame(id)
+  }, [index])
+
   return (
     <>
       {notice && (
@@ -24,12 +41,20 @@ export function TabBar({ active, onSelect }: { active: TabId; onSelect: (tab: 'h
           Not in this demo
         </div>
       )}
-      <nav className={`${styles.bar} liquid-glass`} aria-label="Tabs">
+      <GlassSurface as="nav" className={styles.bar} aria-label="Tabs">
+        <GlassSurface
+          as="span"
+          variant="capsule"
+          className={`${styles.indicator} ${moving ? styles.moving : ''}`}
+          style={{ transform: `translateX(${shown * 100}%)` }}
+          onAnimationEnd={() => setMoving(false)}
+          aria-hidden="true"
+        />
         {TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            className={`${styles.tab} ${tab.id === active ? `${styles.active} glass-rim` : ''}`}
+            className={`${styles.tab} ${tab.id === active ? styles.active : ''}`}
             aria-current={tab.id === active ? 'page' : undefined}
             onClick={() => {
               if (tab.built) onSelect(tab.id as 'home' | 'projects')
@@ -40,7 +65,7 @@ export function TabBar({ active, onSelect }: { active: TabId; onSelect: (tab: 'h
             <span>{tab.label}</span>
           </button>
         ))}
-      </nav>
+      </GlassSurface>
     </>
   )
 }

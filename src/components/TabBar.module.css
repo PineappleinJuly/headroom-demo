@@ -38,11 +38,32 @@
   height: 24px;
 }
 
-/* Selected tab: a slightly brighter pane inside the bar with its own rim, concentric (28 − 4 = 24). */
+/* Selected tab label; the capsule behind it is a separate glass layer. */
 .active {
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 2px 8px rgba(10, 40, 40, 0.1);
+}
+
+/* Independent glass capsule. It springs (slight overshoot) to the selected tab and
+   stretches a little while it travels. Concentric with the bar: 28 − 4 = 24. */
+.indicator {
+  position: absolute !important;
+  left: 4px;
+  top: 4px;
+  width: calc((100% - 8px) / 4);
+  height: 48px;
+  border-radius: var(--r-tab-active);
+  z-index: 1 !important;
+  transition: transform 550ms cubic-bezier(0.22, 1.6, 0.4, 1);
+}
+
+.moving {
+  animation: stretch 550ms ease-out;
+}
+
+@keyframes stretch {
+  40% {
+    scale: 1.12 0.92;
+  }
 }
 
 .notice {

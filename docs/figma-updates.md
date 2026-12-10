@@ -63,12 +63,19 @@ inputs, the demo shows the computed number. These are the frames to update so Fi
 
 ## Liquid glass (after review)
 
-The avatar, the close/back buttons and the tab bar use a clear liquid-glass material (`.liquid-glass` in
-`src/styles/base.css`): white 10% tint, background blur 6 and saturation 140%, a faint inner glow, a soft drop
-shadow (0, 6, blur 20, 12%), and a **1px specular rim** that is bright at the top-left (white 95%), fades across
-the middle (8%) and catches light again at the bottom-right (50%). The selected tab is a white 20% pane with the
-same rim. A first version with a milky white gradient and 190% saturation looked like tinted plastic and was
-replaced. Live refraction of the content behind is not simulated on the web.
+Shared component `src/components/LiquidGlass.tsx` (avatar, close/back buttons, tab bar, selected-tab capsule);
+material in `src/styles/base.css`. Clear, curved glass rather than frosted plastic:
+
+- **Fill:** layered light/dark gradient (160°): white 24% → 5% → teal-ink 8% → white 16%.
+- **Thickness:** inset shadows top (white 45%), bottom (white 25%) and sides (white 8%); ambient shadow
+  (0, 6, blur 18, 16%).
+- **Rim:** directional 1.5px specular edge (155°): white 75% at the top-left, clear through the middle, white 42% at
+  the bottom-right. On the 36px round buttons the same rim is drawn with inset shadows.
+- **Backdrop:** blur 8, saturation 140%. In Chromium the tab bar also bends what is behind its edges through an
+  SVG displacement filter; Safari and Firefox keep the plain blur.
+- **Selected tab:** an independent glass capsule (white 32% → 8% → 16%, inner top light, inner bottom shade).
+  It springs to the new tab with a slight overshoot and stretches while it travels.
+- **Press:** elastic squash (scale 0.92 × 0.90) released with a spring. All motion is off with Reduce Motion.
 
 ## Yellow and red rows in Projects (after review)
 
@@ -105,3 +112,9 @@ in this table only use 8px side padding (10 elsewhere). "Within reserve" now has
 - **03d · View details:** it is a drill-down inside the Projects tab, so it now has the back arrow (‹) instead of
   the close X and keeps the tab bar (Projects selected), as in iOS hierarchical navigation. The new-job flow stays
   a modal task: close X and no tab bar. Opening "Explore different terms" from 03d enters that task (no tab bar).
+
+## Original vs your terms as a change list (after review)
+
+The three-column table became a list: one row per term, "label · original → yours" on one shared grid, so every
+arrow and value lines up. Changed values are bold ink; unchanged ones stay muted. The status row shows both tags
+with an arrow. The gray "Your terms" column is gone, which removes the crowding.

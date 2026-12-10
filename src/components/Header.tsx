@@ -1,14 +1,15 @@
 import closeIcon from '../assets/figma/close-icon.svg'
 import backIcon from '../assets/figma/back-icon.svg'
 import { Button } from './Button'
+import { GlassButton as Glass } from './LiquidGlass'
 import styles from './Header.module.css'
 
 /** 36px glass circle (avatar, close and back buttons). */
 function GlassButton({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
   return (
-    <button type="button" className={`${styles.glass} liquid-glass`} onClick={onClick} aria-label={label}>
+    <Glass className={styles.glass} onClick={onClick} aria-label={label}>
       <img src={icon} alt="" className={styles.glassIcon} width={36} height={36} />
-    </button>
+    </Glass>
   )
 }
 
@@ -16,9 +17,9 @@ function GlassButton({ icon, label, onClick }: { icon: string; label: string; on
 export function AppHeader({ onAvatar, onAddJob }: { onAvatar: () => void; onAddJob: () => void }) {
   return (
     <header className={`${styles.header} ${styles.app}`}>
-      <button type="button" className={`${styles.glass} ${styles.avatar} liquid-glass`} onClick={onAvatar} aria-label="Profile and demo settings">
+      <Glass className={`${styles.glass} ${styles.avatar}`} onClick={onAvatar} aria-label="Profile and demo settings">
         <span>US</span>
-      </button>
+      </Glass>
       <Button variant="primarySmall" onClick={onAddJob}>
         Add a new job
       </Button>
