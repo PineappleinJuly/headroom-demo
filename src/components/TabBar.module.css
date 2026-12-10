@@ -8,10 +8,6 @@
   padding: 4px;
   display: flex;
   border-radius: var(--r-tab-bar);
-  background: var(--glass-fill);
-  box-shadow: var(--glass-shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  -webkit-backdrop-filter: blur(4px) saturate(150%);
-  backdrop-filter: blur(4px) saturate(150%);
   z-index: 5;
 }
 
@@ -29,6 +25,12 @@
   font-size: 10px;
   font-weight: 500;
   line-height: normal;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(10, 40, 40, 0.25);
+}
+
+.tab img {
+  filter: drop-shadow(0 1px 1.5px rgba(10, 40, 40, 0.25));
 }
 
 .tab img {
@@ -36,15 +38,17 @@
   height: 24px;
 }
 
-/* Selected highlight: concentric with the bar (28 − 4 inset = 24). */
+/* Selected tab: a brighter glass droplet inside the bar, concentric with it (28 − 4 = 24). */
 .active {
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.2) 100%);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
-    inset 0 1px 2px rgba(255, 255, 255, 0.9),
-    inset 0 -1px 3px rgba(0, 0, 0, 0.05),
-    0 2px 6px rgba(0, 0, 0, 0.07);
+    inset 0 1px 0.5px rgba(255, 255, 255, 1),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 8px 10px -8px rgba(255, 255, 255, 0.8),
+    inset 0 -8px 12px -8px rgba(10, 40, 40, 0.14),
+    0 3px 10px rgba(10, 40, 40, 0.14);
 }
 
 .notice {

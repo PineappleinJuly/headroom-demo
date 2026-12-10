@@ -18,15 +18,13 @@
   min-height: 36px;
 }
 
-/* Glass: white 6% fill, live blur behind it, soft drop shadow. */
+/* 36px glass circle. The material itself is the global .liquid-glass (base.css). */
 .glass {
   position: relative;
   width: 36px;
   height: 36px;
   border-radius: 50%;
   flex-shrink: 0;
-  -webkit-backdrop-filter: blur(3px) saturate(140%);
-  backdrop-filter: blur(3px) saturate(140%);
 }
 
 /* Tap target 44 x 44. */
@@ -37,31 +35,23 @@
   border-radius: 50%;
 }
 
-.glass:active {
-  opacity: 0.85;
-}
-
-/* The Figma export includes the 6% fill and the drop shadow (0, 6, blur 18). */
-.glassArt {
-  position: absolute;
-  left: -18px;
-  top: -12px;
-  width: 72px;
-  height: 72px;
+.glassIcon {
+  position: relative;
+  z-index: 1;
+  display: block;
   pointer-events: none;
 }
 
 .avatar {
-  background: var(--glass-fill);
-  box-shadow: var(--glass-shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
   font-size: 14px;
   font-weight: 600;
   line-height: 24px;
   color: var(--text-strong);
 }
 
-.glass:not(.avatar) {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+.avatar > * {
+  position: relative;
+  z-index: 1;
 }
 
 .progress {

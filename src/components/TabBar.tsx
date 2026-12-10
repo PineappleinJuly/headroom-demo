@@ -24,7 +24,7 @@ export function TabBar({ active, onSelect }: { active: TabId; onSelect: (tab: 'h
           Not in this demo
         </div>
       )}
-      <nav className={styles.bar} aria-label="Tabs">
+      <nav className={`${styles.bar} liquid-glass`} aria-label="Tabs">
         {TABS.map((tab) => (
           <button
             key={tab.id}

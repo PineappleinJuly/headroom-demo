@@ -60,3 +60,12 @@ inputs, the demo shows the computed number. These are the frames to update so Fi
 
 - Headline to job name is **16px** on every result screen (03, 03b, 03c, 03d), up from 12. "cash gap." has
   descenders (g, p) that made 12 look tight; one value keeps the result screens consistent.
+
+## Liquid glass (after review)
+
+The avatar, the close/back buttons and the tab bar use a thicker liquid-glass material (`.liquid-glass` in
+`src/styles/base.css`) instead of the 6% white fill: blur 10, saturation 190%, brightness 108%; a fill from white
+34% (top) to 12% (bottom); a bright 1px top rim, a softer bottom catch-light and a 1px white 32% edge; an inner
+glow at the top and slight depth at the bottom; a diagonal soft-light sheen; drop shadow (0, 8, blur 24, 16%).
+The selected tab is a brighter droplet of the same material (white 42% → 20%). Live refraction of the content
+behind is not simulated on the web.
