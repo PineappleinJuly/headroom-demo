@@ -1,0 +1,26 @@
+.wrap {
+  position: relative;
+  overflow: hidden;
+  margin: 0 -20px;
+  padding: 0 20px;
+}
+
+.content {
+  position: relative;
+  background: var(--neutral);
+  transition: transform 220ms var(--ease-out);
+  touch-action: pan-y;
+}
+
+.delete {
+  position: absolute;
+  right: 20px;
+  top: 0;
+  bottom: 0;
+  width: 76px;
+  border-radius: var(--r-input);
+  background: var(--ink);
+  color: var(--neutral);
+  font-size: 14px;
+  font-weight: 700;
+}

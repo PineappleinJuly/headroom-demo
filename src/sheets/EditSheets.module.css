@@ -1,0 +1,62 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rowName {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.nameInput {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--text-strong);
+  outline: none;
+  border-bottom: 1px dashed var(--outline);
+}
+
+.nameInput:focus {
+  border-bottom-color: var(--ink);
+}
+
+.inputs {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.grow {
+  flex: 1 1 0;
+}
+
+.week {
+  width: 88px;
+  flex-shrink: 0;
+}
+
+.percent {
+  width: 104px;
+  flex-shrink: 0;
+}
+
+.readonly {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+/* 8 more above the primary button on sheets (frame gap is 16). */
+.save {
+  padding-top: 8px;
+}

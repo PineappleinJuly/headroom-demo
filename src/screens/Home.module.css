@@ -1,0 +1,155 @@
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 20px;
+  border-radius: var(--r-card);
+  background: var(--neutral);
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--muted);
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cash {
+  line-height: 51px;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.facts {
+  display: flex;
+  gap: 16px;
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.factLabel {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.factValue {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.grow {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.chartCard {
+  flex: 1 1 auto;
+  min-height: 300px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.horizon {
+  position: relative;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--text-strong);
+}
+
+.horizon::before {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
+}
+
+.chevron {
+  width: 11px;
+  height: 6.5px;
+  margin: 0 -1px;
+}
+
+.pill {
+  padding: 0 10px 0 12px;
+}
+
+.chartBox {
+  flex: 1 1 auto;
+  min-height: 220px;
+  position: relative;
+}
+
+.chartBox > * {
+  position: absolute;
+  inset: 0;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.para {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.option {
+  height: 56px;
+  padding: 0 16px;
+  border-radius: var(--r-option);
+  text-align: left;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.optionSelected {
+  background: var(--surface);
+  font-weight: 600;
+}

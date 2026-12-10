@@ -1,0 +1,238 @@
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.headroom {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.headroom :global(.figure) {
+  line-height: 67px;
+}
+
+.caption {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+  color: var(--muted);
+}
+
+.caption strong {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.depositRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.depositInput {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.equals {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dateField {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: var(--r-input);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.dateField:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* The native date picker sits over the field so a tap opens it. */
+.dateInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+
+.dateInput::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.compare {
+  display: flex;
+  align-items: flex-start;
+}
+
+.colLabels {
+  display: flex;
+  flex-direction: column;
+  width: 74px;
+  flex-shrink: 0;
+}
+
+.colOriginal {
+  display: flex;
+  flex-direction: column;
+  flex: 112 1 0;
+  min-width: 0;
+}
+
+.colYours {
+  display: flex;
+  flex-direction: column;
+  flex: 119 1 0;
+  min-width: 0;
+  padding: 0 8px;
+  border-radius: var(--r-input);
+  background: var(--surface);
+}
+
+.cellHead {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.headMuted {
+  color: var(--muted);
+}
+
+.cellLabel,
+.cell,
+.cellBold {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.cellLabel {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cell {
+  justify-content: center;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.cellBold {
+  justify-content: center;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.cellStatus {
+  height: 48px;
+}
+
+.lateGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lateRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lateText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lateName {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lateResult {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Compact result bar while the result card is scrolled away. */
+.sticky {
+  position: absolute;
+  left: var(--page-margin);
+  right: var(--page-margin);
+  top: var(--header-top);
+  height: 48px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-radius: var(--r-card);
+  background: var(--neutral);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.stickyOn {
+  opacity: 1;
+  transform: none;
+}
+
+.stickyFigure {
+  font-family: var(--font-figure);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+  margin-left: -0.05em;
+  color: var(--text-strong);
+}
+
+.stickyDate {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}

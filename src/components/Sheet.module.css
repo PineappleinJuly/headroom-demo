@@ -1,0 +1,114 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  animation: fadeIn 220ms ease both;
+}
+
+.panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px calc(34px + var(--safe-bottom-extra, 0px));
+  background: var(--neutral);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  outline: none;
+  /* backwards (not both) so the drag transform can take over after it opens */
+  animation: slideUp 280ms var(--ease-out) backwards;
+  transition: transform 200ms var(--ease-out);
+}
+
+.leaving .scrim {
+  animation: fadeOut 220ms ease both;
+}
+
+.leaving .panel {
+  animation: slideDown 220ms ease-in both;
+}
+
+.grabberRow {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 8px;
+  margin: -8px -16px 0;
+  padding-top: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.grabber {
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--grabber);
+}
+
+.header {
+  padding: 4px 0 8px;
+}
+
+.indent {
+  padding-left: 16px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--text-strong);
+}
+
+.text {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}

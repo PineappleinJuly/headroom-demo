@@ -1,0 +1,66 @@
+/* Design tokens from Headroom-design.md (front matter) and the Figma file. */
+:root {
+  /* Colors */
+  --primary: #00f0a0;
+  --ink: #131416;
+  --neutral: #ffffff;
+  --surface: #f1f3f3;
+  --text-strong: #131416;
+  --text-sub: #4b5563;
+  --muted: #6b7280;
+  --prefilled: #9ca3af;
+  --outline: #e5e7eb;
+  --disabled-surface: #e5e7eb;
+  --disabled-text: #9ca3af;
+  --grabber: #d1d5db;
+
+  --data-line: #0b8a5f;
+  --marker-red: #ef4444;
+  --chart-grid: #d6dade;
+
+  --status-ok-surface: #e1f4ec;
+  --status-caution-surface: #f9f4dc;
+  --status-caution: #b89c14;
+  --status-short-surface: #fee2e2;
+  --error: #b91c1c;
+
+  --scrim: rgba(19, 20, 22, 0.35);
+  --glass-fill: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+
+  /* Screen backgrounds: copied from the fill on "01 · Cash insights" (stops at 29.225% and 145.42%). */
+  --bg-teal: linear-gradient(180deg, #c8d8d8 29.225%, #215959 145.42%);
+  --bg-risk: linear-gradient(180deg, #ebd7d1 29.225%, #8c6b66 145.42%);
+  --bg-caution: linear-gradient(180deg, #f8ebbe 29.225%, #a98a3a 145.42%);
+
+  /* Type */
+  --font-figure: 'Titillium Web', system-ui, sans-serif;
+  --font-body: 'Public Sans', system-ui, sans-serif;
+
+  /* Radii */
+  --r-progress: 2px;
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-input: 12px;
+  --r-option: 14px;
+  --r-card: 16px;
+  --r-tab-active: 24px;
+  --r-tab-bar: 28px;
+  --r-sheet: 28px;
+  --r-screen: 55px;
+  --r-full: 9999px;
+
+  /* Spacing */
+  --page-margin: 24px;
+  --header-top: 52px;
+  --tab-bar-bottom: 21px;
+
+  /* Device */
+  --device-w: 393px;
+  --device-h: 852px;
+  --safe-top: 0px;
+  --safe-bottom: 34px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

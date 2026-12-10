@@ -1,0 +1,70 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.axis {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  fill: var(--muted);
+}
+
+.tag {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  fill: #fff;
+}
+
+.annotation {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text-strong);
+}
+
+.line {
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 0;
+  animation: draw 900ms var(--ease-out) backwards;
+}
+
+.low {
+  animation: fade 300ms ease 600ms backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 2000;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}

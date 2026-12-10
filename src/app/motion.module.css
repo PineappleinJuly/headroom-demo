@@ -1,0 +1,42 @@
+.routes {
+  position: absolute;
+  inset: 0;
+}
+
+.route {
+  position: absolute;
+  inset: 0;
+}
+
+.enterPush {
+  animation: push 300ms var(--ease-out) both;
+}
+
+.enterPop {
+  animation: pop 260ms var(--ease-out) both;
+}
+
+.enterSheet {
+  animation: sheet 340ms var(--ease-out) both;
+}
+
+@keyframes push {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: translateX(-24px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes sheet {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}

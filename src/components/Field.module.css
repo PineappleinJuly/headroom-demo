@@ -1,0 +1,178 @@
+.fieldStep {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldSheet {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.labelStep {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 21px;
+  color: var(--text-strong);
+}
+
+.labelSheet {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border-radius: var(--r-input);
+  min-width: 0;
+}
+
+.boxStep {
+  height: 52px;
+  padding: 0 16px;
+}
+
+.boxSheet {
+  height: 48px;
+  padding: 0 14px;
+}
+
+/* Focus: keep the surface fill, add a 1.5px ink outline. */
+.box:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.invalid {
+  box-shadow: inset 0 0 0 1.5px var(--error);
+}
+
+.input,
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--text-strong);
+  caret-color: var(--ink);
+}
+
+.input::placeholder {
+  color: var(--prefilled);
+}
+
+.prefilled {
+  color: var(--prefilled);
+}
+
+.input:focus.prefilled,
+.select:focus.prefilled {
+  color: var(--text-strong);
+}
+
+.suffix {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.selectBox {
+  padding-right: 0;
+}
+
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  margin-top: -2.5px;
+  pointer-events: none;
+}
+
+.boxStep .chevron {
+  right: 16px;
+}
+
+.error {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--error);
+}
+
+.hint {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 6px;
+  border-radius: var(--r-input);
+  background: var(--surface);
+}
+
+.stepButton {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--neutral);
+}
+
+.stepButton::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+.stepButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.bar {
+  position: absolute;
+  left: 13px;
+  top: 19px;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.barV {
+  left: 19px;
+  top: 13px;
+  width: 2px;
+  height: 14px;
+}
+
+.stepValue {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-strong);
+}

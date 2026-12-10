@@ -1,0 +1,137 @@
+import { useState } from 'react'
+import { money, parseMoney, percent } from '../engine/format'
+import type { CostLine } from '../engine/forecast'
+import { checkDetails } from '../app/jobForm'
+import { useNav } from '../app/navigator'
+import { newId, useStore } from '../app/store'
+import { Button } from '../components/Button'
+import { LineItem } from '../components/Bits'
+import { Field, FieldError, Input, Select } from '../components/Field'
+import { SheetHeader } from '../components/Header'
+import { Block, Card, Divider, Screen } from '../components/Screen'
+import { SwipeRow } from '../components/SwipeRow'
+import styles from './EditSheets.module.css'
+
+const BUILT_IN = new Set(['materials', 'labor'])
+
+/** Edit costs: full-height sheet over step 2. Cancel discards; Save returns with new totals. */
+export function EditCosts() {
+  const { state, dispatch } = useStore()
+  const nav = useNav()
+  const form = state.flow?.form
+  const [rows, setRows] = useState<CostLine[]>(() => form?.costs ?? [])
+  const [edited, setEdited] = useState<Set<string>>(() => new Set(form?.costsEdited ? rows.map((r) => r.id) : []))
+  if (!form) return null
+
+  const duration = checkDetails(form).duration ?? 13
+  const weekOptions = Array.from({ length: Math.max(26, duration) }, (_, i) => ({ value: i + 1, label: String(i + 1) }))
+  const contract = checkDetails(form).contract ?? 0
+  const invalid = rows.some((r) => r.from > r.to || !r.name.trim())
+  const total = rows.some((r) => r.amount == null) ? null : rows.reduce((s, r) => s + (r.amount ?? 0), 0)
+  const margin = total == null ? null : contract - total
+
+  const update = (id: string, patch: Partial<CostLine>) => {
+    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+    setEdited((e) => new Set(e).add(id))
+  }
+
+  const save = () => {
+    dispatch({ type: 'updateForm', patch: { costs: rows, costsEdited: true } })
+    nav.pop()
+  }
+
+  return (
+    <Screen gap={16} label="Edit costs">
+      <SheetHeader label="Cancel" onPress={() => nav.pop()} />
+      <Block>
+        <Card>
+          {rows.map((r) => (
+            <SwipeRow
+              key={r.id}
+              enabled={!BUILT_IN.has(r.id)}
+              onDelete={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
+            >
+              <div className={styles.group}>
+                {BUILT_IN.has(r.id) ? (
+                  <h3 className={styles.rowName}>{r.name}</h3>
+                ) : (
+                  <input
+                    className={styles.nameInput}
+                    value={r.name}
+                    aria-label="Cost name"
+                    onChange={(e) => update(r.id, { name: e.target.value })}
+                  />
+                )}
+                <div className={styles.inputs}>
+                  <Field label="Amount" size="sheet" className={styles.grow}>
+                    <Input
+                      size="sheet"
+                      value={r.amount == null ? '' : money(r.amount)}
+                      placeholder="$0"
+                      inputMode="numeric"
+                      aria-label={`${r.name} amount`}
+                      prefilled={!edited.has(r.id)}
+                      onChange={(e) => update(r.id, { amount: parseMoney(e.target.value) })}
+                    />
+                  </Field>
+                  <Field label="From week" size="sheet" className={styles.week}>
+                    <Select
+                      size="sheet"
+                      value={r.from}
+                      options={weekOptions}
+                      label={`${r.name} from week`}
+                      prefilled={!edited.has(r.id)}
+                      invalid={r.from > r.to}
+                      onChange={(v) => update(r.id, { from: Number(v) })}
+                    />
+                  </Field>
+                  <Field label="To week" size="sheet" className={styles.week}>
+                    <Select
+                      size="sheet"
+                      value={r.to}
+                      options={weekOptions}
+                      label={`${r.name} to week`}
+                      prefilled={!edited.has(r.id)}
+                      invalid={r.from > r.to}
+                      onChange={(v) => update(r.id, { to: Number(v) })}
+                    />
+                  </Field>
+                </div>
+                {r.from > r.to && <FieldError>From week must come before To week</FieldError>}
+              </div>
+            </SwipeRow>
+          ))}
+          <Divider />
+          <LineItem
+            name="Total estimated costs"
+            detail={
+              margin == null
+                ? 'Needs more information'
+                : margin >= 0
+                  ? `Leaves a ${money(margin)} margin (${percent(contract ? (margin / contract) * 100 : 0)})`
+                  : `Costs are ${money(-margin)} more than the contract`
+            }
+            value={total == null ? 'N/A' : money(-total)}
+          />
+          <div>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const id = newId()
+                setRows((rs) => [...rs, { id, name: 'New cost', amount: null, from: 1, to: 1 }])
+                setEdited((e) => new Set(e).add(id))
+              }}
+            >
+              Add a cost
+            </Button>
+          </div>
+        </Card>
+      </Block>
+      <Block className={styles.save}>
+        <Button onClick={save} disabled={invalid}>
+          Save
+        </Button>
+      </Block>
+    </Screen>
+  )
+}

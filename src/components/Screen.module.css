@@ -1,0 +1,66 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 100%;
+  padding-bottom: calc(24px + var(--safe-bottom-extra, 0px));
+}
+
+.teal {
+  background: var(--bg-teal);
+}
+
+.risk {
+  background: var(--bg-risk);
+}
+
+.caution {
+  background: var(--bg-caution);
+}
+
+/* Content scrolls under the floating tab bar. */
+.withTabBar {
+  padding-bottom: calc(93px + var(--safe-bottom-extra, 0px));
+}
+
+.block {
+  padding: 0 var(--page-margin);
+  display: flex;
+  flex-direction: column;
+}
+
+.card {
+  background: var(--neutral);
+  border-radius: var(--r-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.divider {
+  height: 1px;
+  background: var(--outline);
+  flex-shrink: 0;
+}

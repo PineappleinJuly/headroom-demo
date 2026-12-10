@@ -1,0 +1,90 @@
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child {
+  text-align: left;
+  padding-left: 8px;
+  width: 30.5%;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 8px;
+  width: 24%;
+}
+
+.table thead th {
+  height: 28px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 1px solid var(--outline);
+}
+
+.table tbody tr {
+  height: 40px;
+  font-size: 12px;
+}
+
+.table tbody th {
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.table tbody td {
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.table tbody .in {
+  color: var(--data-line);
+}
+
+.table tbody .closing {
+  font-weight: 700;
+}
+
+/* Lowest closing balance: #F1F3F3 fill, radius 10. */
+.lowest th,
+.lowest td {
+  background: var(--surface);
+}
+
+.lowest th {
+  font-weight: 600 !important;
+  border-radius: 10px 0 0 10px;
+}
+
+.lowest td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.note {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  color: var(--text-strong);
+}
+
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+}

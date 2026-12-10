@@ -1,0 +1,185 @@
+.info {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.info::before {
+  content: '';
+  position: absolute;
+  inset: -13px;
+}
+
+.infoRing {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: 16px;
+  height: 16px;
+}
+
+.infoI {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2.5px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--muted);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.indent {
+  padding-left: 20px;
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.detailLabel {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.detailValue {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.detailValueBold {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.relay {
+  display: block;
+  flex-shrink: 0;
+}
+
+.relayPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--r-input);
+  background: var(--surface);
+}
+
+.relayHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.relayText {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  line-height: normal;
+}
+
+.lineButton {
+  scroll-margin: 120px;
+}
+
+.lineText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lineName {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.lineDetail {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.lineValue {
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tone_ink {
+  color: var(--text-strong);
+}
+
+.tone_in {
+  color: var(--data-line);
+}
+
+/* Missing values only: deep red, Medium (never bold). */
+.tone_error {
+  color: var(--error);
+  font-weight: 500;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--text-strong);
+}
+
+.helper {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+}
