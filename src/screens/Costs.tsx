@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { jobWeekDate, shortDate, type ISODate } from '../engine/dates'
 import { money, percent } from '../engine/format'
 import { splitCost } from '../engine/forecast'
 import { checkDetails, firstMissingCost, totalCosts } from '../app/jobForm'
@@ -11,11 +12,12 @@ import { Block, Card, Divider, Screen } from '../components/Screen'
 import { useCloseFlow } from '../sheets/CloseConfirm'
 import { flashRow } from './flash'
 
-export function costWeeksText(from: number, to: number, amount: number | null): string {
-  if (from === to) return `Week ${from}`
+/** "Dec 7", or "Dec 14 – Jan 11 · about $6,000 a week" for a cost spread over weeks. */
+export function costWhenText(start: ISODate, from: number, to: number, amount: number | null): string {
+  if (from === to) return shortDate(jobWeekDate(start, from))
   const weeks = to - from + 1
   const each = amount != null ? ` · about ${money(splitCost(amount, weeks)[0])} a week` : ''
-  return `Weeks ${from}–${to}${each}`
+  return `${shortDate(jobWeekDate(start, from))} – ${shortDate(jobWeekDate(start, to))}${each}`
 }
 
 /** 02b · Costs (step 2 of 3): read-only list with Edit, total and margin. */
@@ -30,7 +32,8 @@ export function Costs() {
 
   if (!state.flow) return null
   const form = state.flow.form
-  const contract = checkDetails(form).contract ?? 0
+  const { contract: contractValue, start } = checkDetails(form)
+  const contract = contractValue ?? 0
   const total = totalCosts(form)
   const margin = total != null ? contract - total : null
 
@@ -71,7 +74,7 @@ export function Costs() {
                 key={c.id}
                 id={`cost-${c.id}`}
                 name={c.name}
-                detail={costWeeksText(c.from, c.to, c.amount)}
+                detail={start ? costWhenText(start, c.from, c.to, c.amount) : ''}
                 value={money(-c.amount)}
               />
             ),

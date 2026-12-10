@@ -43,3 +43,15 @@ inputs, the demo shows the computed number. These are the frames to update so Fi
 - Suggestions are shown only when cash ends up strictly above the reserve (a $0 margin is not suggested).
 - Active jobs that were never checked in Headroom (Birch, Cedar, Pine) show the whole-business forecast in
   "View details", and "Hold funds" sets aside their next cost (fixture data).
+
+## Pickers and dates (after review)
+
+- Every dropdown (From, To, payment Date, month, year) opens a **bottom sheet with a scroll wheel** instead of a
+  native dropdown list, so long lists stay readable in the phone frame and on a phone. The field keeps the 10 × 5
+  chevron so it reads as a choice, not a text field. The sheet title names the row ("Labor and subs · From") and
+  has a "Done" button; the value follows the wheel as it scrolls.
+- Job weeks are shown as **dates**: field labels are "From" / "To" (costs) and "Date" (payments); fields and wheel
+  rows show "Dec 14", with "Week 2" as secondary text on the wheel. Step 2 reads "Dec 14 – Jan 11 · about $6,000
+  a week", step 3 "Dec 28 · 40% of contract", the missing state "50% of contract · no date set", the adjust
+  stepper "Week 2 · Dec 14", and the suggestion "Move the progress payment to Dec 14 (job week 2)".
+  Dates follow the start date, so moving the start moves them too.

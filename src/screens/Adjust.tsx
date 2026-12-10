@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import chevron from '../assets/figma/chevron-input.svg'
-import { calendarWeek, daysBetween, longDate, shortDate, WEEK0, addWeeks } from '../engine/dates'
+import { calendarWeek, daysBetween, jobWeekDate, longDate, shortDate, WEEK0, addWeeks } from '../engine/dates'
 import { money, signedMoney } from '../engine/format'
 import { jobDuration, paymentAmount } from '../engine/forecast'
 import { applyTerms, assess, DEPOSIT_LIMIT, lateTest, termsOf, type Terms } from '../engine/scenarios'
@@ -162,7 +162,7 @@ export function Adjust() {
               value={terms.progressWeek}
               min={1}
               max={duration}
-              format={(w) => `Week ${w}`}
+              format={(w) => `Week ${w} · ${shortDate(jobWeekDate(terms.start, w))}`}
               onChange={(w) => setTerms({ progressWeek: w })}
             />
           </Field>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { jobWeekDate, shortDate } from '../engine/dates'
 import { money } from '../engine/format'
 import { paymentAmount, type PaymentLine } from '../engine/forecast'
 import { checkDetails } from '../app/jobForm'
@@ -24,10 +25,14 @@ export function EditPayments() {
   const [edited, setEdited] = useState<Set<string>>(() => new Set(form?.paymentsEdited ? rows.map((r) => r.id) : []))
   if (!form) return null
 
-  const { contract, duration } = checkDetails(form)
+  const { contract, duration, start } = checkDetails(form)
   const weekOptions = [
-    { value: NO_WEEK, label: '–' },
-    ...Array.from({ length: Math.max(13, duration ?? 13) }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })),
+    { value: NO_WEEK, label: 'No date' },
+    ...Array.from({ length: Math.max(13, duration ?? 13) }, (_, i) => ({
+      value: String(i + 1),
+      label: start ? shortDate(jobWeekDate(start, i + 1)) : `Week ${i + 1}`,
+      detail: `Week ${i + 1}`,
+    })),
   ]
   const total = rows.reduce((s, r) => s + r.percent, 0)
   const valid = total === 100 && rows.every((r) => r.name.trim())
@@ -65,12 +70,13 @@ export function EditPayments() {
                   />
                 )}
                 <div className={styles.inputs}>
-                  <Field label="Week" size="sheet" className={styles.week}>
+                  <Field label="Date" size="sheet" className={styles.week}>
                     <Select
                       size="sheet"
                       value={r.week == null ? NO_WEEK : String(r.week)}
                       options={weekOptions}
-                      label={`${r.name} week`}
+                      label={`${r.name} date`}
+                      title={`${r.name} · Date`}
                       prefilled={!edited.has(r.id)}
                       onChange={(v) => update(r.id, { week: v === NO_WEEK ? null : Number(v) })}
                     />

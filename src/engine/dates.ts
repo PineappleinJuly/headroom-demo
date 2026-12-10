@@ -51,6 +51,11 @@ export function weekStart(n: number): ISODate {
   return addWeeks(WEEK0, n - 1)
 }
 
+/** Date of job week n: job week 1 starts on the start date. */
+export function jobWeekDate(start: ISODate, week: number): ISODate {
+  return addWeeks(start, week - 1)
+}
+
 /** Whole weeks between a start and an end date (6 for Dec 7 → Jan 18). */
 export function durationWeeks(start: ISODate, end: ISODate): number {
   return Math.max(1, Math.round(daysBetween(start, end) / 7))

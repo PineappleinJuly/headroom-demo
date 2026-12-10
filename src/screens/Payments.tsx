@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { jobWeekDate, shortDate } from '../engine/dates'
 import { money, signedMoney } from '../engine/format'
 import { paymentAmount } from '../engine/forecast'
 import { checkDetails, firstMissingPayment, totalPercent } from '../app/jobForm'
@@ -29,7 +30,8 @@ export function Payments() {
 
   if (!state.flow) return null
   const form = state.flow.form
-  const contract = checkDetails(form).contract ?? 0
+  const { contract: contractValue, start } = checkDetails(form)
+  const contract = contractValue ?? 0
   const pct = totalPercent(form)
 
   const next = () => {
@@ -60,7 +62,7 @@ export function Payments() {
                 key={p.id}
                 id={`payment-${p.id}`}
                 name={p.name}
-                detail={`${p.percent}% of contract · no week set`}
+                detail={`${p.percent}% of contract · no date set`}
                 value="Date needed"
                 tone="error"
                 onClick={() => nav.push({ name: 'editPayments' })}
@@ -70,7 +72,7 @@ export function Payments() {
                 key={p.id}
                 id={`payment-${p.id}`}
                 name={p.name}
-                detail={`Week ${p.week} · ${p.percent}% of contract`}
+                detail={`${start ? shortDate(jobWeekDate(start, p.week)) : `Week ${p.week}`} · ${p.percent}% of contract`}
                 value={signedMoney(paymentAmount(contract, p.percent))}
                 tone="in"
               />

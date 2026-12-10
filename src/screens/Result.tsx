@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { shortDate } from '../engine/dates'
+import { jobWeekDate, shortDate } from '../engine/dates'
 import { money } from '../engine/format'
 import { shortfallCause, suggestions, type Suggestion } from '../engine/scenarios'
 import { STATUS_LABEL } from '../engine/status'
@@ -19,7 +19,7 @@ import styles from './Result.module.css'
 export function suggestionTitle(s: Suggestion, originalStart: string, originalDeposit: number): string {
   switch (s.kind) {
     case 'progress':
-      return `Move the progress payment to job week ${s.terms.progressWeek}`
+      return `Move the progress payment to ${shortDate(jobWeekDate(s.terms.start, s.terms.progressWeek))} (job week ${s.terms.progressWeek})`
     case 'deposit':
       return `Ask for a ${s.terms.deposit}% deposit instead of ${originalDeposit}%`
     case 'start':

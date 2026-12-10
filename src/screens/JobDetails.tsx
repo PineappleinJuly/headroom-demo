@@ -161,6 +161,7 @@ function DateField({
           value={month}
           options={MONTH_OPTIONS}
           label={`${label}, month`}
+          title={`${label} · Month`}
           prefilled={prefilled.month}
           onChange={(v) => onMonth(Number(v))}
         />
@@ -169,6 +170,7 @@ function DateField({
           value={year}
           options={YEAR_OPTIONS}
           label={`${label}, year`}
+          title={`${label} · Year`}
           prefilled={prefilled.year}
           onChange={(v) => onYear(Number(v))}
         />

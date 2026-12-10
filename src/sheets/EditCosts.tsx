@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { jobWeekDate, shortDate } from '../engine/dates'
 import { money, parseMoney, percent } from '../engine/format'
 import type { CostLine } from '../engine/forecast'
 import { checkDetails } from '../app/jobForm'
@@ -23,8 +24,14 @@ export function EditCosts() {
   const [edited, setEdited] = useState<Set<string>>(() => new Set(form?.costsEdited ? rows.map((r) => r.id) : []))
   if (!form) return null
 
-  const duration = checkDetails(form).duration ?? 13
-  const weekOptions = Array.from({ length: Math.max(26, duration) }, (_, i) => ({ value: i + 1, label: String(i + 1) }))
+  const { duration: jobWeeks, start } = checkDetails(form)
+  const duration = jobWeeks ?? 13
+  // Dates for each job week; the week number stays as secondary text in the picker.
+  const weekOptions = Array.from({ length: Math.max(26, duration) }, (_, i) => ({
+    value: i + 1,
+    label: start ? shortDate(jobWeekDate(start, i + 1)) : `Week ${i + 1}`,
+    detail: `Week ${i + 1}`,
+  }))
   const contract = checkDetails(form).contract ?? 0
   const invalid = rows.some((r) => r.from > r.to || !r.name.trim())
   const total = rows.some((r) => r.amount == null) ? null : rows.reduce((s, r) => s + (r.amount ?? 0), 0)
@@ -74,30 +81,32 @@ export function EditCosts() {
                       onChange={(e) => update(r.id, { amount: parseMoney(e.target.value) })}
                     />
                   </Field>
-                  <Field label="From week" size="sheet" className={styles.week}>
+                  <Field label="From" size="sheet" className={styles.week}>
                     <Select
                       size="sheet"
                       value={r.from}
                       options={weekOptions}
-                      label={`${r.name} from week`}
+                      label={`${r.name} from`}
+                      title={`${r.name} · From`}
                       prefilled={!edited.has(r.id)}
                       invalid={r.from > r.to}
                       onChange={(v) => update(r.id, { from: Number(v) })}
                     />
                   </Field>
-                  <Field label="To week" size="sheet" className={styles.week}>
+                  <Field label="To" size="sheet" className={styles.week}>
                     <Select
                       size="sheet"
                       value={r.to}
                       options={weekOptions}
-                      label={`${r.name} to week`}
+                      label={`${r.name} to`}
+                      title={`${r.name} · To`}
                       prefilled={!edited.has(r.id)}
                       invalid={r.from > r.to}
                       onChange={(v) => update(r.id, { to: Number(v) })}
                     />
                   </Field>
                 </div>
-                {r.from > r.to && <FieldError>From week must come before To week</FieldError>}
+                {r.from > r.to && <FieldError>From must come before To</FieldError>}
               </div>
             </SwipeRow>
           ))}

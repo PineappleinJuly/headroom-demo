@@ -1,5 +1,7 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import chevron from '../assets/figma/chevron-input.svg'
+import { Button } from './Button'
+import { Sheet, SheetActions } from './Sheet'
 import styles from './Field.module.css'
 
 type Size = 'step' | 'sheet'
@@ -40,11 +42,21 @@ export function Input({ size = 'step', prefilled = false, invalid = false, suffi
   )
 }
 
+export interface PickerOption {
+  value: string | number
+  /** Shown in the field and as the main text of a wheel row. */
+  label: string
+  /** Secondary text on the wheel row, e.g. "Week 2". */
+  detail?: string
+}
+
 interface SelectProps {
   id?: string
   value: string | number
-  options: { value: string | number; label: string }[]
+  options: PickerOption[]
   onChange: (value: string) => void
+  /** Title of the picker sheet, e.g. "Labor and subs · From". */
+  title: string
   size?: Size
   prefilled?: boolean
   invalid?: boolean
@@ -53,12 +65,17 @@ interface SelectProps {
   describedBy?: string
 }
 
-/** Dropdown: a native select (the iOS picker on a phone) with a 10 × 5 chevron. */
+/**
+ * A picker field: tapping it opens a bottom sheet with a scroll wheel (native
+ * scrolling with snap), so long lists stay readable on a phone. The 10 × 5
+ * chevron marks it as a choice rather than a text field.
+ */
 export function Select({
   id,
   value,
   options,
   onChange,
+  title,
   size = 'step',
   prefilled = false,
   invalid = false,
@@ -66,26 +83,103 @@ export function Select({
   label,
   describedBy,
 }: SelectProps) {
+  const [open, setOpen] = useState(false)
+  const current = options.find((o) => String(o.value) === String(value))
   return (
-    <div
-      className={`${styles.box} ${size === 'step' ? styles.boxStep : styles.boxSheet} ${styles.selectBox} ${invalid ? styles.invalid : ''} ${className ?? ''}`}
-    >
-      <select
+    <>
+      <button
+        type="button"
         id={id}
-        className={`${styles.select} ${prefilled ? styles.prefilled : ''}`}
-        value={value}
-        aria-label={label}
+        className={`${styles.box} ${size === 'step' ? styles.boxStep : styles.boxSheet} ${styles.selectBox} ${invalid ? styles.invalid : ''} ${className ?? ''}`}
+        aria-label={label ? `${label}: ${current?.label ?? ''}` : undefined}
         aria-describedby={describedBy}
+        aria-haspopup="dialog"
         aria-invalid={invalid || undefined}
-        onChange={(e) => onChange(e.target.value)}
+        onClick={() => setOpen(true)}
       >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
+        <span className={`${styles.select} ${prefilled ? styles.prefilled : ''}`}>{current?.label ?? ''}</span>
+        <img src={chevron} alt="" width={10} height={5} className={styles.chevron} />
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={title}>
+        <Wheel options={options} value={value} onChange={onChange} />
+        <SheetActions>
+          <Button onClick={() => setOpen(false)}>Done</Button>
+        </SheetActions>
+      </Sheet>
+    </>
+  )
+}
+
+const ROW = 44
+const VISIBLE = 5
+
+/** iOS-style wheel: a scroll list that snaps each row to the center band. Selection follows the scroll. */
+function Wheel({
+  options,
+  value,
+  onChange,
+}: {
+  options: PickerOption[]
+  value: string | number
+  onChange: (value: string) => void
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const index = Math.max(
+    0,
+    options.findIndex((o) => String(o.value) === String(value)),
+  )
+  const [centered, setCentered] = useState(index)
+  const timer = useRef<number | undefined>(undefined)
+
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.scrollTop = index * ROW
+    // Only on open: later scrolling drives the value.
+  }, [])
+
+  const onScroll = () => {
+    const el = ref.current
+    if (!el) return
+    const i = Math.min(options.length - 1, Math.max(0, Math.round(el.scrollTop / ROW)))
+    setCentered(i)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      if (String(options[i].value) !== String(value)) onChange(String(options[i].value))
+    }, 120)
+  }
+
+  return (
+    <div className={styles.wheelWrap} style={{ height: ROW * VISIBLE }}>
+      <div className={styles.wheelBand} style={{ top: ROW * 2, height: ROW }} aria-hidden="true" />
+      <div
+        ref={ref}
+        className={styles.wheel}
+        role="listbox"
+        aria-activedescendant={`wheel-${centered}`}
+        tabIndex={0}
+        onScroll={onScroll}
+        onKeyDown={(e) => {
+          const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+          if (!step || !ref.current) return
+          e.preventDefault()
+          ref.current.scrollTo({ top: (centered + step) * ROW, behavior: 'smooth' })
+        }}
+        style={{ paddingBlock: ROW * 2 }}
+      >
+        {options.map((o, i) => (
+          <div
+            key={String(o.value)}
+            id={`wheel-${i}`}
+            role="option"
+            aria-selected={i === centered}
+            className={`${styles.wheelRow} ${i === centered ? styles.wheelRowOn : ''}`}
+            style={{ height: ROW, opacity: Math.max(0.25, 1 - Math.abs(i - centered) * 0.3) }}
+            onClick={() => ref.current?.scrollTo({ top: i * ROW, behavior: 'smooth' })}
+          >
+            <span>{o.label}</span>
+            {o.detail && <span className={styles.wheelDetail}>{o.detail}</span>}
+          </div>
         ))}
-      </select>
-      <img src={chevron} alt="" width={10} height={5} className={styles.chevron} />
+      </div>
     </div>
   )
 }
