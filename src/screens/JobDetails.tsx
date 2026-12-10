@@ -1,20 +1,17 @@
 import { useEffect, useId } from 'react'
-import { MONTH_NAMES } from '../engine/dates'
+import { dateParts, makeDate, type ISODate } from '../engine/dates'
 import { plural } from '../engine/format'
 import { checkDetails, FIELDS } from '../app/jobForm'
 import { useNav } from '../app/navigator'
 import { useStore } from '../app/store'
 import type { JobForm } from '../app/types'
 import { Button } from '../components/Button'
-import { Field, Input, Select } from '../components/Field'
+import { DateField } from '../components/DatePicker'
+import { Field, Input } from '../components/Field'
 import { TaskHeader } from '../components/Header'
 import { Block, Card, Screen } from '../components/Screen'
 import { useCloseFlow } from '../sheets/CloseConfirm'
 import styles from './Steps.module.css'
-
-const MONTH_OPTIONS = MONTH_NAMES.map((m, i) => ({ value: i + 1, label: m }))
-// Year offers the current year to two years ahead.
-const YEAR_OPTIONS = [2026, 2027, 2028].map((y) => ({ value: y, label: String(y) }))
 
 function formatContract(text: string): string {
   const digits = text.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '')
@@ -73,33 +70,31 @@ export function JobDetails() {
               autoComplete="off"
             />
           </Field>
-          <DateField
+          <JobDateField
             id={ids.start}
             label="Proposed start date"
             day={form.startDay}
             month={form.startMonth}
             year={form.startYear}
-            prefilled={{
-              day: prefilled('startDay'),
-              month: prefilled('startMonth'),
-              year: prefilled('startYear'),
+            prefilled={prefilled('startDay')}
+            error={shown('startDay', 'startDay')}
+            onPick={(iso) => {
+              const d = dateParts(iso)
+              set({ startDay: String(d.day), startMonth: d.month, startYear: d.year }, 'startDay', 'startMonth', 'startYear')
             }}
-            error={shown('startDay', 'startDay', 'startMonth', 'startYear')}
-            onDay={(v) => set({ startDay: v }, 'startDay')}
-            onMonth={(v) => set({ startMonth: v }, 'startMonth')}
-            onYear={(v) => set({ startYear: v }, 'startYear')}
           />
-          <DateField
+          <JobDateField
             id={ids.end}
             label="Expected end date"
             day={form.endDay}
             month={form.endMonth}
             year={form.endYear}
-            prefilled={{ day: prefilled('endDay'), month: prefilled('endMonth'), year: prefilled('endYear') }}
-            error={shown('endDay', 'endDay', 'endMonth', 'endYear', 'startDay', 'startMonth', 'startYear')}
-            onDay={(v) => set({ endDay: v }, 'endDay')}
-            onMonth={(v) => set({ endMonth: v }, 'endMonth')}
-            onYear={(v) => set({ endYear: v }, 'endYear')}
+            prefilled={prefilled('endDay')}
+            error={shown('endDay', 'endDay', 'startDay')}
+            onPick={(iso) => {
+              const d = dateParts(iso)
+              set({ endDay: String(d.day), endMonth: d.month, endYear: d.year }, 'endDay', 'endMonth', 'endYear')
+            }}
           />
           <div className={styles.duration}>
             <span>Duration</span>
@@ -117,8 +112,8 @@ export function JobDetails() {
   )
 }
 
-/** Three inputs in one row: day (typed), month and year (native pickers). */
-function DateField({
+/** One date field that opens the date wheel; stored as day, month and year on the form. */
+function JobDateField({
   id,
   label,
   day,
@@ -126,55 +121,21 @@ function DateField({
   year,
   prefilled,
   error,
-  onDay,
-  onMonth,
-  onYear,
+  onPick,
 }: {
   id: string
   label: string
   day: string
   month: number
   year: number
-  prefilled: { day: boolean; month: boolean; year: boolean }
+  prefilled: boolean
   error?: string
-  onDay: (v: string) => void
-  onMonth: (v: number) => void
-  onYear: (v: number) => void
+  onPick: (iso: ISODate) => void
 }) {
+  const value = makeDate(year, month, Number(day) || 1) ?? makeDate(year, month, 1)!
   return (
     <Field label={label} htmlFor={id} error={error}>
-      <div className={styles.dateRow}>
-        <Input
-          id={id}
-          className={styles.day}
-          value={day}
-          inputMode="numeric"
-          maxLength={2}
-          aria-label={`${label}, day`}
-          prefilled={prefilled.day}
-          invalid={!!error}
-          onChange={(e) => onDay(e.target.value.replace(/[^0-9]/g, ''))}
-          autoComplete="off"
-        />
-        <Select
-          className={styles.month}
-          value={month}
-          options={MONTH_OPTIONS}
-          label={`${label}, month`}
-          title={`${label} · Month`}
-          prefilled={prefilled.month}
-          onChange={(v) => onMonth(Number(v))}
-        />
-        <Select
-          className={styles.year}
-          value={year}
-          options={YEAR_OPTIONS}
-          label={`${label}, year`}
-          title={`${label} · Year`}
-          prefilled={prefilled.year}
-          onChange={(v) => onYear(Number(v))}
-        />
-      </div>
+      <DateField id={id} title={label} value={value} prefilled={prefilled} invalid={!!error} onChange={onPick} />
     </Field>
   )
 }

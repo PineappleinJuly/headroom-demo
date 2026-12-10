@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import chevron from '../assets/figma/chevron-input.svg'
 import { Button } from './Button'
 import { Sheet, SheetActions } from './Sheet'
@@ -114,14 +114,19 @@ const ROW = 44
 const VISIBLE = 5
 
 /** iOS-style wheel: a scroll list that snaps each row to the center band. Selection follows the scroll. */
-function Wheel({
+export function Wheel({
   options,
   value,
   onChange,
+  band = true,
+  label,
 }: {
   options: PickerOption[]
   value: string | number
   onChange: (value: string) => void
+  /** Draw the gray center band (off when several wheels share one band). */
+  band?: boolean
+  label?: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const index = Math.max(
@@ -130,11 +135,19 @@ function Wheel({
   )
   const [centered, setCentered] = useState(index)
   const timer = useRef<number | undefined>(undefined)
+  const uid = useId()
 
   useLayoutEffect(() => {
     if (ref.current) ref.current.scrollTop = index * ROW
     // Only on open: later scrolling drives the value.
   }, [])
+
+  // If the value is changed from outside (e.g. a day clamped to a shorter month), follow it.
+  useEffect(() => {
+    const el = ref.current
+    if (!el || Math.round(el.scrollTop / ROW) === index) return
+    el.scrollTo({ top: index * ROW, behavior: 'smooth' })
+  }, [index])
 
   const onScroll = () => {
     const el = ref.current
@@ -148,13 +161,14 @@ function Wheel({
   }
 
   return (
-    <div className={styles.wheelWrap} style={{ height: ROW * VISIBLE }}>
-      <div className={styles.wheelBand} style={{ top: ROW * 2, height: ROW }} aria-hidden="true" />
+    <div className={band ? styles.wheelWrap : styles.wheelColumn} style={{ height: ROW * VISIBLE }}>
+      {band && <div className={styles.wheelBand} style={{ top: ROW * 2, height: ROW }} aria-hidden="true" />}
       <div
         ref={ref}
         className={styles.wheel}
         role="listbox"
-        aria-activedescendant={`wheel-${centered}`}
+        aria-label={label}
+        aria-activedescendant={`${uid}-${centered}`}
         tabIndex={0}
         onScroll={onScroll}
         onKeyDown={(e) => {
@@ -168,7 +182,7 @@ function Wheel({
         {options.map((o, i) => (
           <div
             key={String(o.value)}
-            id={`wheel-${i}`}
+            id={`${uid}-${i}`}
             role="option"
             aria-selected={i === centered}
             className={`${styles.wheelRow} ${i === centered ? styles.wheelRowOn : ''}`}

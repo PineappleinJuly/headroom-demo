@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import chevron from '../assets/figma/chevron-input.svg'
-import { calendarWeek, daysBetween, jobWeekDate, longDate, shortDate, WEEK0, addWeeks } from '../engine/dates'
+import { calendarWeek, daysBetween, jobWeekDate, shortDate, WEEK0, addWeeks } from '../engine/dates'
 import { money, signedMoney } from '../engine/format'
 import { jobDuration, paymentAmount } from '../engine/forecast'
 import { applyTerms, assess, DEPOSIT_LIMIT, lateTest, termsOf, type Terms } from '../engine/scenarios'
@@ -10,6 +9,7 @@ import { useNav } from '../app/navigator'
 import { newId, useStore } from '../app/store'
 import { Button } from '../components/Button'
 import { CardTitle, DetailRow, Details, Figure, InfoButton } from '../components/Bits'
+import { DateField } from '../components/DatePicker'
 import { Field, Input, Stepper } from '../components/Field'
 import { TaskHeader } from '../components/Header'
 import { Block, Card, Divider, Screen } from '../components/Screen'
@@ -171,21 +171,16 @@ export function Adjust() {
             htmlFor="start-date"
             hint={shiftText(Math.round(daysBetween(original.start, terms.start) / 7))}
           >
-            <div className={styles.dateField}>
-              <span>{longDate(terms.start)}</span>
-              <img src={chevron} alt="" width={10} height={5} />
-              <input
-                id="start-date"
-                type="date"
-                className={styles.dateInput}
-                value={terms.start}
-                min={WEEK0}
-                max={LAST_START}
-                onChange={(e) => {
-                  if (e.target.value && calendarWeek(e.target.value) >= 1) setTerms({ start: e.target.value })
-                }}
-              />
-            </div>
+            <DateField
+              id="start-date"
+              title="Start date"
+              value={terms.start}
+              min={WEEK0}
+              max={LAST_START}
+              onChange={(iso) => {
+                if (calendarWeek(iso) >= 1) setTerms({ start: iso })
+              }}
+            />
           </Field>
         </Card>
       </Block>

@@ -81,3 +81,13 @@ Projects starts with two more saved assessments so every row colour is visible:
   cash-gap screen ("$40,000 of costs go out before your first progress payment arrives on Jan 4").
 
 Both are profitable jobs (22% and 25% margin) whose costs land before their payments.
+
+## Date fields and comparison table (after review)
+
+- **All dates use one date field** that opens a bottom sheet with an iOS-style three-column wheel (month, day,
+  year) and "Done". This replaces the day input + month/year dropdowns on step 1 and the start-date field on the
+  adjust screen. Impossible dates (Feb 30) cannot be picked; "End date must be after start date" still applies.
+- **Original vs your terms:** the two value columns are equal width with an 8px gap; "Your terms" is highlighted
+  by its gray background only (no extra padding), so values in both columns share the same center.
+- Kept as designed: the compact result bar that sticks to the top while scrolling the adjust screen (so the result
+  stays visible while changing terms), and the progress-payment stepper range of week 1 to the job's last week.

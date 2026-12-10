@@ -49,47 +49,10 @@
   white-space: nowrap;
 }
 
-.dateField {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 52px;
-  padding: 0 16px;
-  border-radius: var(--r-input);
-  background: var(--surface);
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-strong);
-}
-
-.dateField:focus-within {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-}
-
-/* The native date picker sits over the field so a tap opens it. */
-.dateInput {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  border: 0;
-  padding: 0;
-}
-
-.dateInput::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-}
-
 .compare {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
+  gap: 8px;
 }
 
 .colLabels {
@@ -99,19 +62,16 @@
   flex-shrink: 0;
 }
 
-.colOriginal {
-  display: flex;
-  flex-direction: column;
-  flex: 112 1 0;
-  min-width: 0;
-}
-
+.colOriginal,
 .colYours {
   display: flex;
   flex-direction: column;
-  flex: 119 1 0;
+  flex: 1 1 0;
   min-width: 0;
-  padding: 0 8px;
+}
+
+/* "Your terms" is highlighted by its background only, so both columns center the same way. */
+.colYours {
   border-radius: var(--r-input);
   background: var(--surface);
 }
