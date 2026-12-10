@@ -29,7 +29,7 @@ export function TabBar({ active, onSelect }: { active: TabId; onSelect: (tab: 'h
           <button
             key={tab.id}
             type="button"
-            className={`${styles.tab} ${tab.id === active ? styles.active : ''}`}
+            className={`${styles.tab} ${tab.id === active ? `${styles.active} glass-rim` : ''}`}
             aria-current={tab.id === active ? 'page' : undefined}
             onClick={() => {
               if (tab.built) onSelect(tab.id as 'home' | 'projects')

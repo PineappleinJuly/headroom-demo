@@ -26,11 +26,11 @@
   font-weight: 500;
   line-height: normal;
   z-index: 1;
-  text-shadow: 0 1px 2px rgba(10, 40, 40, 0.25);
+  text-shadow: 0 1px 1px rgba(10, 40, 40, 0.2);
 }
 
 .tab img {
-  filter: drop-shadow(0 1px 1.5px rgba(10, 40, 40, 0.25));
+  filter: drop-shadow(0 1px 1px rgba(10, 40, 40, 0.2));
 }
 
 .tab img {
@@ -38,17 +38,11 @@
   height: 24px;
 }
 
-/* Selected tab: a brighter glass droplet inside the bar, concentric with it (28 − 4 = 24). */
+/* Selected tab: a slightly brighter pane inside the bar with its own rim, concentric (28 − 4 = 24). */
 .active {
   font-weight: 700;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.2) 100%);
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 1),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.45),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-    inset 0 8px 10px -8px rgba(255, 255, 255, 0.8),
-    inset 0 -8px 12px -8px rgba(10, 40, 40, 0.14),
-    0 3px 10px rgba(10, 40, 40, 0.14);
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 8px rgba(10, 40, 40, 0.1);
 }
 
 .notice {

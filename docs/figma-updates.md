@@ -63,12 +63,12 @@ inputs, the demo shows the computed number. These are the frames to update so Fi
 
 ## Liquid glass (after review)
 
-The avatar, the close/back buttons and the tab bar use a thicker liquid-glass material (`.liquid-glass` in
-`src/styles/base.css`) instead of the 6% white fill: blur 10, saturation 190%, brightness 108%; a fill from white
-34% (top) to 12% (bottom); a bright 1px top rim, a softer bottom catch-light and a 1px white 32% edge; an inner
-glow at the top and slight depth at the bottom; a diagonal soft-light sheen; drop shadow (0, 8, blur 24, 16%).
-The selected tab is a brighter droplet of the same material (white 42% → 20%). Live refraction of the content
-behind is not simulated on the web.
+The avatar, the close/back buttons and the tab bar use a clear liquid-glass material (`.liquid-glass` in
+`src/styles/base.css`): white 10% tint, background blur 6 and saturation 140%, a faint inner glow, a soft drop
+shadow (0, 6, blur 20, 12%), and a **1px specular rim** that is bright at the top-left (white 95%), fades across
+the middle (8%) and catches light again at the bottom-right (50%). The selected tab is a white 20% pane with the
+same rim. A first version with a milky white gradient and 190% saturation looked like tinted plastic and was
+replaced. Live refraction of the content behind is not simulated on the web.
 
 ## Yellow and red rows in Projects (after review)
 
