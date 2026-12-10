@@ -43,15 +43,15 @@ const NavContext = createContext<NavValue | null>(null)
 export function NavProvider({ children }: { children: ReactNode }) {
   const [stack, setStack] = useState<Route[]>([{ name: 'home' }])
   const [motion, setMotion] = useState<NavValue['motion']>('none')
+  const guardRef = useRef<(() => boolean) | null>(null)
+  const setGuard = useCallback((guard: (() => boolean) | null) => {
+    guardRef.current = guard
+  }, [])
 
   const push = useCallback((route: Route) => {
     guardRef.current = null
     setMotion('push')
     setStack((s) => [...s, route])
-  }, [])
-  const guardRef = useRef<(() => boolean) | null>(null)
-  const setGuard = useCallback((guard: (() => boolean) | null) => {
-    guardRef.current = guard
   }, [])
   const pop = useCallback((opts?: { force?: boolean }) => {
     if (!opts?.force && guardRef.current && !guardRef.current()) return
