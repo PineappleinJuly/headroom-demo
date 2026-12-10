@@ -40,17 +40,26 @@ export function Adjust() {
   const [compact, setCompact] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const termsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!state.seen.aboutEstimate) dispatch({ type: 'markSeen', key: 'aboutEstimate' })
   }, [state.seen.aboutEstimate, dispatch])
 
-  // On scroll the result card collapses to a compact sticky bar.
+  // The compact result bar shows only while the terms are being changed: after the result
+  // card has scrolled away, and until the terms card leaves the screen (the comparison and
+  // late-payment cards below show the result themselves).
   useEffect(() => {
     const scroller = scrollRef.current
     const card = cardRef.current
-    if (!scroller || !card) return
-    const onScroll = () => setCompact(scroller.scrollTop > card.offsetTop + card.offsetHeight - 40)
+    const terms = termsRef.current
+    if (!scroller || !card || !terms) return
+    const onScroll = () => {
+      const top = scroller.scrollTop
+      const resultGone = top > card.offsetTop + card.offsetHeight - 40
+      const termsInView = terms.offsetTop + terms.offsetHeight > top + 160
+      setCompact(resultGone && termsInView)
+    }
     scroller.addEventListener('scroll', onScroll, { passive: true })
     return () => scroller.removeEventListener('scroll', onScroll)
   }, [flow])
@@ -128,6 +137,7 @@ export function Adjust() {
       </Block>
 
       <Block>
+        <div ref={termsRef}>
         <Card>
           <CardTitle>Change the terms</CardTitle>
           <Field
@@ -183,6 +193,7 @@ export function Adjust() {
             />
           </Field>
         </Card>
+        </div>
       </Block>
 
       <Block>

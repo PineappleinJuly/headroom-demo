@@ -97,3 +97,11 @@ Both are profitable jobs (22% and 25% margin) whose costs land before their paym
 To give the status tags room inside the "Your terms" column without changing their wording or 12px type:
 label column 60 (was 74; "Progress" is 59 wide), 6px gap between columns, value columns 117 each, and tags
 in this table only use 8px side padding (10 elsewhere). "Within reserve" now has about 8px on each side.
+
+## Sticky result bar and saved details (after review)
+
+- **Compact result bar (04):** shows only while the "Change the terms" card is on screen, i.e. after the result
+  card has scrolled away and before the comparison and late-payment cards, which show the result themselves.
+- **03d · View details:** it is a drill-down inside the Projects tab, so it now has the back arrow (‹) instead of
+  the close X and keeps the tab bar (Projects selected), as in iOS hierarchical navigation. The new-job flow stays
+  a modal task: close X and no tab bar. Opening "Explore different terms" from 03d enters that task (no tab bar).

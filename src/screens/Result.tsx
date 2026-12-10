@@ -12,6 +12,7 @@ import { CardTitle, DetailRow, Details, Figure } from '../components/Bits'
 import { Chart, ChartLegend } from '../components/Chart'
 import { TaskHeader } from '../components/Header'
 import { Block, Card, Divider, Screen } from '../components/Screen'
+import { TabBar } from '../components/TabBar'
 import { Tag } from '../components/Tag'
 import { HoldFundsSheet, MarkActiveSheet, ReleaseHoldSheet } from '../sheets/HoldSheets'
 import styles from './Result.module.css'
@@ -58,6 +59,10 @@ export function Result({ projectId }: { projectId?: string }) {
     nav.reset(nav.stack[0])
     dispatch({ type: 'discardFlow' })
   }
+
+  // A saved project's details are a drill-down inside the Projects tab: back arrow and tab bar.
+  // The new-job flow is a modal task: close button, no tab bar.
+  const tabBar = saved ? <TabBar active="projects" onSelect={(tab) => nav.reset({ name: tab })} /> : undefined
 
   const explore = () => {
     if (saved && projectId) dispatch({ type: 'openSaved', id: projectId })
@@ -161,8 +166,8 @@ export function Result({ projectId }: { projectId?: string }) {
   if (status === 'short') {
     const cause = job ? shortfallCause(job) : null
     return (
-      <Screen background={background} gap={24} label={`${STATUS_LABEL[status]}: ${name}`}>
-        <TaskHeader onPress={close} />
+      <Screen background={background} gap={24} label={`${STATUS_LABEL[status]}: ${name}`} tabBar={saved} overlay={tabBar}>
+        <TaskHeader kind={saved ? 'back' : 'close'} onPress={close} />
         {resultHeader}
         <Block>
           <Card>
@@ -262,8 +267,8 @@ export function Result({ projectId }: { projectId?: string }) {
   }
 
   return (
-    <Screen background={background} gap={16} label={`${STATUS_LABEL[status]}: ${name}`}>
-      <TaskHeader onPress={close} />
+    <Screen background={background} gap={16} label={`${STATUS_LABEL[status]}: ${name}`} tabBar={saved} overlay={tabBar}>
+      <TaskHeader kind={saved ? 'back' : 'close'} onPress={close} />
       {resultHeader}
       <Block>
         <Card>
