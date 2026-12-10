@@ -91,3 +91,9 @@ Both are profitable jobs (22% and 25% margin) whose costs land before their paym
   by its gray background only (no extra padding), so values in both columns share the same center.
 - Kept as designed: the compact result bar that sticks to the top while scrolling the adjust screen (so the result
   stays visible while changing terms), and the progress-payment stepper range of week 1 to the job's last week.
+
+## Comparison table spacing (after review)
+
+To give the status tags room inside the "Your terms" column without changing their wording or 12px type:
+label column 60 (was 74; "Progress" is 59 wide), 6px gap between columns, value columns 117 each, and tags
+in this table only use 8px side padding (10 elsewhere). "Within reserve" now has about 8px on each side.

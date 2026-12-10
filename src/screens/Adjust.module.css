@@ -52,13 +52,18 @@
 .compare {
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: 6px;
+}
+
+/* Status tags in the table: 8px side padding so they sit inside the columns with room on both sides. */
+.compare .cellStatus > span {
+  padding: 0 8px;
 }
 
 .colLabels {
   display: flex;
   flex-direction: column;
-  width: 74px;
+  width: 60px;
   flex-shrink: 0;
 }
 
