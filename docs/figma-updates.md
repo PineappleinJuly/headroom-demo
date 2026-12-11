@@ -169,3 +169,14 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - **Connect Relay account (demo only):** the button opens "Connecting is not part of this demo", which explains
   that a sample business is used ($42,000 cash, $10,000 reserve, three active jobs), with "Use sample account" and
   "Not now". "Connect Relay first" (from Add a new job) says the same.
+
+## Home cash card (after review)
+
+- **Available business cash** is a deep forest-green card (20 radius; 160° gradient #215747 → #123E31 → #0C3026,
+  a soft white highlight from the top left, a faint inner top rim and a light shadow), distinct from the white
+  forecast card below. The balance is white (44 Titillium SemiBold, −1% tracking, tabular numerals); labels and
+  the account line are sage white (#BFD2C7). The Relay account indicator is unchanged.
+- **Status tag** keeps its pale status colors and now names the forecast, not today's balance: "Forecast within
+  reserve", "Forecast below reserve", "Forecast short on cash".
+- **Reserve and Held in Relay** sit in two even columns (12 Medium label over a 16 SemiBold value) under a
+  translucent divider, always shown ("None" when nothing is held).

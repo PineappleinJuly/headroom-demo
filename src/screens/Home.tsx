@@ -3,7 +3,7 @@ import chevron from '../assets/figma/chevron.svg'
 import { ACCOUNT } from '../data/fixtures'
 import { shortDate } from '../engine/dates'
 import { money } from '../engine/format'
-import { summary } from '../engine/status'
+import { summary, type Status } from '../engine/status'
 import { useNav } from '../app/navigator'
 import { useStore } from '../app/store'
 import { Button } from '../components/Button'
@@ -16,6 +16,12 @@ import { TabBar } from '../components/TabBar'
 import { Tag } from '../components/Tag'
 import { ConnectDemoSheet, ConnectFirstSheet, DemoSheet } from '../sheets/AppSheets'
 import styles from './Home.module.css'
+
+const FORECAST_LABEL: Record<Status, string> = {
+  ok: 'Forecast within reserve',
+  caution: 'Forecast below reserve',
+  short: 'Forecast short on cash',
+}
 
 const HORIZONS = [4, 8, 13] as const
 
@@ -83,32 +89,21 @@ export function Home() {
                   <span>Checking ••{ACCOUNT.last4}</span>
                 </span>
               </div>
-              <p className={`figure ${styles.cash}`}>{money(availableCash)}</p>
-              {held > 0 ? (
-                <>
-                  <div className={styles.statusRow}>
-                    <Tag status={full.status} />
-                  </div>
-                  <div className={styles.facts}>
-                    <span className={styles.fact}>
-                      <span className={styles.factLabel}>Reserve</span>
-                      <span className={styles.factValue}>{money(ACCOUNT.reserve)}</span>
-                    </span>
-                    <span className={styles.fact}>
-                      <span className={styles.factLabel}>Held in Relay</span>
-                      <span className={styles.factValue}>{money(held)}</span>
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <div className={styles.statusRow}>
-                  <Tag status={full.status} />
-                  <span className={styles.fact}>
-                    <span className={styles.factLabel}>Minimum reserve</span>
-                    <span className={styles.factValue}>{money(ACCOUNT.reserve)}</span>
-                  </span>
-                </div>
-              )}
+              <p className={styles.cash}>{money(availableCash)}</p>
+              <div className={styles.statusRow}>
+                {/* The tag is about the 13-week forecast, not today's balance above it. */}
+                <Tag status={full.status} label={FORECAST_LABEL[full.status]} />
+              </div>
+              <div className={styles.facts}>
+                <span className={styles.fact}>
+                  <span className={styles.factLabel}>Reserve</span>
+                  <span className={styles.factValue}>{money(ACCOUNT.reserve)}</span>
+                </span>
+                <span className={styles.fact}>
+                  <span className={styles.factLabel}>Held in Relay</span>
+                  <span className={styles.factValue}>{held > 0 ? money(held) : 'None'}</span>
+                </span>
+              </div>
             </div>
           </Block>
 

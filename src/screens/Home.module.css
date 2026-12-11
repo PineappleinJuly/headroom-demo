@@ -1,10 +1,20 @@
+/* Available business cash: a deep forest-green card, distinct from the white cards below.
+   A soft highlight from the top left and a faint inner rim give it depth without texture. */
 .overview {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 16px 20px;
-  border-radius: var(--r-card);
-  background: var(--neutral);
+  padding: 18px 20px 16px;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.09), transparent 55%),
+    linear-gradient(160deg, #215747 0%, #123e31 55%, #0c3026 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 6px 16px rgba(12, 48, 38, 0.14);
+  color: #fff;
 }
 
 .labelRow {
@@ -18,7 +28,7 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 21px;
-  color: var(--muted);
+  color: #bfd2c7;
 }
 
 .source {
@@ -27,41 +37,57 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--muted);
+  color: #bfd2c7;
   white-space: nowrap;
 }
 
 .cash {
+  font-family: var(--font-figure);
+  font-size: 44px;
+  font-weight: 600;
   line-height: 51px;
+  letter-spacing: -0.01em;
+  margin-left: -0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #fff;
 }
 
 .statusRow {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-bottom: 10px;
 }
 
+/* Reserve and Held in Relay: two even columns under a translucent divider. */
 .facts {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(191, 210, 199, 0.18);
 }
 
 .fact {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .factLabel {
-  font-weight: 400;
-  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  color: #bfd2c7;
 }
 
 .factValue {
-  font-weight: 700;
-  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  white-space: nowrap;
 }
 
 .grow {
