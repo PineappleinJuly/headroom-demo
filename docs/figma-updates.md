@@ -189,3 +189,6 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - Deleting is its own action: ⋯ on a draft card → Delete draft → "Delete this draft? {name} will be removed from
   Projects. This can't be undone." with Keep draft (primary) and Delete draft.
 - Finishing a draft and saving it as an assessment still replaces the draft.
+- Discarding a new job (Discard on steps 1–3, or on the result's "Save this check?") asks once more: "Discard
+  this job? Everything you entered for {name} will be deleted and nothing is saved to Projects. This can't be
+  undone." with Keep editing (primary) and Discard job.

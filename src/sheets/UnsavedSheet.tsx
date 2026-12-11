@@ -42,3 +42,33 @@ export function UnsavedSheet({
     </Sheet>
   )
 }
+
+/**
+ * Second step before throwing away a whole new job: says what will be lost, with keeping it
+ * as the primary action. Closing it (scrim, swipe down, Escape) also keeps it.
+ */
+export function DiscardJobSheet({
+  open,
+  name,
+  onDiscard,
+  onClose,
+}: {
+  open: boolean
+  name: string
+  onDiscard: () => void
+  onClose: () => void
+}) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Discard this job?">
+      <SheetText>
+        Everything you entered for {name} will be deleted and nothing is saved to Projects. This can’t be undone.
+      </SheetText>
+      <SheetActions>
+        <Button onClick={onClose}>Keep editing</Button>
+        <Button variant="sheetSecondary" onClick={onDiscard}>
+          Discard job
+        </Button>
+      </SheetActions>
+    </Sheet>
+  )
+}
