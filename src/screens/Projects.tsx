@@ -5,6 +5,7 @@ import { useNav } from '../app/navigator'
 import { sortProjects, viewProject, type ProjectView } from '../app/projectView'
 import { useStore } from '../app/store'
 import { Button } from '../components/Button'
+import { RelayPanel } from '../components/Bits'
 import { AppHeader } from '../components/Header'
 import { Block, Card, Screen } from '../components/Screen'
 import { Sheet, SheetActions, SheetText } from '../components/Sheet'
@@ -21,6 +22,7 @@ type SheetState =
   | { kind: 'hold'; id: string }
   | { kind: 'actions'; id: string }
   | { kind: 'deleteDraft'; id: string }
+  | { kind: 'deactivate'; id: string }
   | { kind: 'demo' }
   | { kind: 'connect' }
   | null
@@ -108,7 +110,12 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
                           nav.push({ name: 'result', projectId: v.project.id })
                         }}
                         onMarkActive={() => show({ kind: 'markActive', id: v.project.id })}
-                        onMore={() => show({ kind: 'actions', id: v.project.id })}
+                        onHold={() => show({ kind: 'hold', id: v.project.id })}
+                        onRelease={() => show({ kind: 'release', id: v.project.id })}
+                        onMore={
+                          // Jobs already under way (from Relay) have no secondary actions here.
+                          v.project.kind === 'preset' ? undefined : () => show({ kind: 'actions', id: v.project.id })
+                        }
                       />
                     ))}
                   </ul>
@@ -132,10 +139,10 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
             >
               Explore different terms
             </Button>
-          ) : target?.hold ? (
-            <Button onClick={() => show({ kind: 'release', id: target.project.id })}>Release hold</Button>
-          ) : target?.holdPlan ? (
-            <Button onClick={() => show({ kind: 'hold', id: target.project.id })}>Hold funds</Button>
+          ) : target?.project.kind === 'assessment' ? (
+            <Button onClick={() => show({ kind: 'deactivate', id: target.project.id })}>
+              Move back to assessments
+            </Button>
           ) : null}
           <Button variant="sheetSecondary" onClick={close}>
             Cancel
@@ -154,6 +161,34 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
             }}
           >
             Delete draft
+          </Button>
+        </SheetActions>
+      </Sheet>
+      <Sheet
+        open={sheet?.kind === 'deactivate'}
+        onClose={close}
+        title={`Move ${target?.name ?? 'this job'} back to assessments?`}
+      >
+        <SheetText>
+          It leaves your Home overview and 13-week forecast. Use this if you marked it active by mistake or the job
+          won’t go ahead. You can mark it active again later.
+        </SheetText>
+        {target?.hold && (
+          <RelayPanel title="Hold in Relay is released">
+            The {money(target.hold.amount)} held for {target.hold.costName} becomes available to spend, and your
+            available cash on Home rises by the same amount.
+          </RelayPanel>
+        )}
+        <SheetActions>
+          <Button onClick={close}>Keep active</Button>
+          <Button
+            variant="sheetSecondary"
+            onClick={() => {
+              if (target) dispatch({ type: 'markInactive', id: target.project.id })
+              close()
+            }}
+          >
+            Move to assessments
           </Button>
         </SheetActions>
       </Sheet>
@@ -218,6 +253,8 @@ function ProjectCard({
   onToggle,
   onDetails,
   onMarkActive,
+  onHold,
+  onRelease,
   onMore,
 }: {
   view: ProjectView
@@ -225,7 +262,9 @@ function ProjectCard({
   onToggle: () => void
   onDetails: () => void
   onMarkActive: () => void
-  onMore: () => void
+  onHold: () => void
+  onRelease: () => void
+  onMore?: () => void
 }) {
   const { project, status, assessment, active, hold } = view
   const s = assessment?.summary
@@ -258,7 +297,7 @@ function ProjectCard({
             </span>
           </span>
         </button>
-        <MoreButton name={view.name} onClick={onMore} className={styles.draftMore} />
+        {onMore && <MoreButton name={view.name} onClick={onMore} className={styles.draftMore} />}
       </li>
     )
   }
@@ -295,7 +334,7 @@ function ProjectCard({
           </span>
         </button>
         {/* ⋯ appears beside the chevron only while open; its own target, outside the header button. */}
-        <MoreButton name={view.name} onClick={onMore} className={styles.headerMore} hidden={!open} />
+        {onMore && <MoreButton name={view.name} onClick={onMore} className={styles.headerMore} hidden={!open} />}
       </div>
 
       {/* Always rendered so height and opacity can transition; inert while closed. */}
@@ -326,11 +365,19 @@ function ProjectCard({
                 View details
                 <Chevron />
               </button>
-              {!active && (
+              {!active ? (
                 <Button variant="outline" className={styles.pill} onClick={onMarkActive}>
                   Mark as active
                 </Button>
-              )}
+              ) : hold ? (
+                <Button variant="outline" className={styles.pill} onClick={onRelease}>
+                  Release hold
+                </Button>
+              ) : view.holdPlan ? (
+                <Button variant="outline" className={styles.pill} onClick={onHold}>
+                  Hold funds
+                </Button>
+              ) : null}
             </div>
           </div>
         </div>

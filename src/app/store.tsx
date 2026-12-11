@@ -63,6 +63,7 @@ export type Action =
   | { type: 'deleteProject'; id: string }
   | { type: 'saveAssessment'; id: string; job: Job }
   | { type: 'markActive'; id: string; hold: Hold | null }
+  | { type: 'markInactive'; id: string }
   | { type: 'setHold'; id: string; hold: Hold | null }
   | { type: 'markSeen'; key: keyof AppState['seen'] }
 
@@ -148,6 +149,9 @@ function reducer(state: AppState, action: Action): AppState {
       return updateProject(state, action.id, (p) =>
         p.kind === 'assessment' ? { ...p, active: true, hold: action.hold } : p,
       )
+    case 'markInactive':
+      // Back to a saved assessment: out of the Home forecast, and any hold is released.
+      return updateProject(state, action.id, (p) => (p.kind === 'assessment' ? { ...p, active: false, hold: null } : p))
     case 'setHold':
       return updateProject(state, action.id, (p) => (p.kind === 'draft' ? p : { ...p, hold: action.hold }))
     case 'markSeen':

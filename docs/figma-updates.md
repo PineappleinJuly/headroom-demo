@@ -212,3 +212,16 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - **Focus rings:** a closing sheet returns focus to the button that opened it, which drew a black ring after a
   tap. Rings now show only while the keyboard is in use (Tab, arrows, Enter, Space) and hide on the next pointer
   press, so keyboard users keep a clear indicator.
+
+## Active jobs: hold on the card, moving back to assessments
+
+- **Hold funds / Release hold** moved out of ⋯ onto the expanded active card, as the outlined pill next to "View
+  details ›" (the same place Mark as active has on an assessment). It still opens the hold or release
+  confirmation.
+- **Move back to assessments:** a job checked in Headroom and marked active can be moved back from ⋯ ("Move {name}
+  back to assessments?"): it leaves the Home overview and forecast, for a job marked active by mistake or one
+  that won't go ahead. If funds are held, the sheet says the hold is released and Home's available cash rises.
+  Keep active is the primary button.
+- **Jobs already under way** (Birch, Cedar, Pine, from Relay) cannot be moved back: their costs and payments are
+  already happening and are part of the account's forecast, so removing them here would make Home wrong. They have
+  no ⋯.
