@@ -192,3 +192,18 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - Discarding a new job (Discard on steps 1–3, or on the result's "Save this check?") asks once more: "Discard
   this job? Everything you entered for {name} will be deleted and nothing is saved to Projects. This can't be
   undone." with Keep editing (primary) and Discard job.
+
+## Projects cards: progressive disclosure (after review)
+
+- **Groups:** translucent panels at white 13% with a faint white rim (38%), radius 24; project cards stay white,
+  8 apart.
+- **Collapsed (default):** the whole header is one button: the name (15 SemiBold, one line with ellipsis) with a
+  small down chevron at the right, then the contract amount (20 Titillium Medium, tabular numerals) with "contract"
+  (11, muted) and the risk tag right-aligned. Padding 14, 6 between rows.
+- **Expanded:** only one card opens at a time; tapping its header again closes it. The header does not move (the
+  amount stays 20 so nothing shifts) and the chevron turns up. Below it: "Lowest closing balance  −$6,400 · Dec
+  28", the two cash facts in one soft panel, then "View details ›", "Mark as active" (assessments only) and ⋯
+  (Explore different terms, or Hold funds / Release hold). Drafts keep "Continue ›" with ⋯ for Delete draft.
+- **Motion:** height (grid rows 0fr → 1fr, 280ms ease-out) and opacity (240ms) change together; the chevron rotates
+  in 280ms; no spring. With Reduce Motion it changes at once. Closed details are inert (not focusable). Focus rings
+  show only for keyboard focus, inset on the header.

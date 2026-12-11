@@ -33,16 +33,10 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
     () => sortProjects(state.projects.map((p) => viewProject(p, derived))),
     [state.projects, derived],
   )
-  // Cards start collapsed: name, amount and risk tag. Tapping one shows its facts and actions.
-  // A project just saved from a check opens on arrival.
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set(openId ? [openId] : []))
-  const toggle = (id: string) =>
-    setExpanded((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+  // Cards start collapsed: name, amount and risk tag. One card opens at a time to show its facts
+  // and actions; a project just saved from a check opens on arrival.
+  const [expanded, setExpanded] = useState<string | null>(openId ?? null)
+  const toggle = (id: string) => setExpanded((prev) => (prev === id ? null : id))
   const [sheet, setSheet] = useState<SheetState>(savedName ? { kind: 'saved', name: savedName } : null)
   const [lastSheet, setLastSheet] = useState<SheetState>(sheet)
   const show = (s: SheetState) => {
@@ -102,7 +96,7 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
                       <ProjectCard
                         key={v.project.id}
                         view={v}
-                        open={expanded.has(v.project.id)}
+                        open={expanded === v.project.id}
                         onToggle={() => toggle(v.project.id)}
                         onDetails={() => {
                           if (v.project.kind === 'draft') {
@@ -212,9 +206,10 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
 }
 
 /**
- * One project card. Collapsed, it shows the name, the contract amount (the anchor) and the risk tag.
- * Tapping it reveals the lifecycle and low point, the two cash facts in one soft panel, and the
- * actions. All cards are white; the risk status lives in the tag. Secondary actions sit behind ⋯.
+ * One project card, using progressive disclosure. Collapsed (the default), the header shows the
+ * name, the contract amount and the risk tag, with a chevron. Tapping the header opens the card
+ * in place: the lowest closing balance, the two cash facts in one soft panel, and the actions
+ * (View details, Mark as active for assessments, ⋯ for the rest). The header never moves.
  */
 function ProjectCard({
   view,
@@ -234,6 +229,7 @@ function ProjectCard({
   const { project, status, assessment, active, hold } = view
   const s = assessment?.summary
   const draft = view.draft && project.kind === 'draft' ? project : null
+  const detailsId = `project-${project.id}-details`
   const facts: [string, string][] = !s
     ? []
     : [
@@ -249,25 +245,45 @@ function ProjectCard({
     // A draft has no result yet: tapping it continues where it was left.
     return (
       <li className={styles.card}>
-        <button type="button" className={styles.summary} onClick={onDetails}>
-          <span className={styles.name}>{view.name}</span>
+        <button type="button" className={styles.header} onClick={onDetails}>
+          <span className={styles.nameRow}>
+            <span className={styles.name}>{view.name}</span>
+          </span>
           <span className={styles.draftRow}>
-            <span className={styles.lifecycle}>Draft · Step {draft.step} of 3</span>
+            <span className={styles.draftMeta}>Draft · Step {draft.step} of 3</span>
             <span className={styles.continue}>
               Continue
               <Chevron />
             </span>
           </span>
         </button>
-        <MoreButton name={view.name} onClick={onMore} />
+        <MoreButton name={view.name} onClick={onMore} className={styles.draftMore} />
       </li>
     )
   }
 
   return (
-    <li className={styles.card}>
-      <button type="button" className={styles.summary} onClick={onToggle} aria-expanded={open}>
-        <span className={styles.name}>{view.name}</span>
+    <li className={`${styles.card} ${open ? styles.open : ''}`}>
+      <button
+        type="button"
+        className={styles.header}
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={detailsId}
+      >
+        <span className={styles.nameRow}>
+          <span className={styles.name}>{view.name}</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={styles.toggle}>
+            <path
+              d="M2.5 4.5 6 8l3.5-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
         <span className={styles.amountRow}>
           <span className={styles.amountText}>
             <span className={styles.amount}>{money(view.contract ?? 0)}</span>
@@ -276,46 +292,59 @@ function ProjectCard({
           {status && <Tag status={status} />}
         </span>
       </button>
-      <MoreButton name={view.name} onClick={onMore} />
 
-      {open && (
-        <div className={styles.details}>
-          {s && (
-            <p className={styles.lifecycle}>
-              {active ? 'Active' : 'Assessed'} · Lowest {money(s.lowest.closing)} · {shortDate(s.lowest.date)}
-            </p>
-          )}
-          {facts.length > 0 && (
-            <dl className={styles.facts}>
-              {facts.map(([label, value]) => (
-                <div key={label} className={styles.fact}>
-                  <dt className={styles.factLabel}>{label}</dt>
-                  <dd className={styles.factValue}>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <div className={styles.actions}>
-            <button type="button" className={styles.link} onClick={onDetails}>
-              View details
-              <Chevron />
-            </button>
-            {!active && (
-              <Button variant="outline" className={styles.pill} onClick={onMarkActive}>
-                Mark as active
-              </Button>
+      {/* Always rendered so height and opacity can transition; inert while closed. */}
+      <div id={detailsId} className={styles.reveal} inert={!open}>
+        <div className={styles.revealInner}>
+          <div className={styles.details}>
+            {s && (
+              <p className={styles.lowRow}>
+                <span className={styles.lowLabel}>Lowest closing balance</span>
+                <span className={styles.lowValue}>
+                  {money(s.lowest.closing)} · {shortDate(s.lowest.date)}
+                </span>
+              </p>
             )}
+            {facts.length > 0 && (
+              <dl className={styles.facts}>
+                {facts.map(([label, value]) => (
+                  <div key={label} className={styles.fact}>
+                    <dt className={styles.factLabel}>{label}</dt>
+                    <dd className={styles.factValue}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div className={styles.actions}>
+              <button type="button" className={styles.link} onClick={onDetails}>
+                View details
+                <Chevron />
+              </button>
+              <span className={styles.actionsEnd}>
+                {!active && (
+                  <Button variant="outline" className={styles.pill} onClick={onMarkActive}>
+                    Mark as active
+                  </Button>
+                )}
+                <MoreButton name={view.name} onClick={onMore} />
+              </span>
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </li>
   )
 }
 
 /** ⋯ secondary actions for one project. */
-function MoreButton({ name, onClick }: { name: string; onClick: () => void }) {
+function MoreButton({ name, onClick, className }: { name: string; onClick: () => void; className?: string }) {
   return (
-    <button type="button" className={styles.more} onClick={onClick} aria-label={`More actions for ${name}`}>
+    <button
+      type="button"
+      className={`${styles.more} ${className ?? ''}`}
+      onClick={onClick}
+      aria-label={`More actions for ${name}`}
+    >
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
         <circle cx="4" cy="9" r="1.5" fill="currentColor" />
         <circle cx="9" cy="9" r="1.5" fill="currentColor" />
