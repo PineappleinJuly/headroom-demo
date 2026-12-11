@@ -15,20 +15,10 @@
   background: var(--status-short-surface);
 }
 
-.warningTitle {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-strong);
-}
 
 .warningText {
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
   color: var(--text-strong);
-}
-
-/* The tag sits on white so it stays visible on the tinted warning. */
-.tagOnTint {
-  background: var(--neutral);
 }

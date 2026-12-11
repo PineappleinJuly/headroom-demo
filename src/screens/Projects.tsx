@@ -88,7 +88,10 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
               .filter(([, list]) => list.length > 0)
               .map(([title, list]) => (
                 <section key={title} className={styles.group} aria-label={title}>
-                  <h2 className={styles.groupTitle}>{title}</h2>
+                  <div className={styles.groupHeader}>
+                    <h2 className={styles.groupTitle}>{title}</h2>
+                    <span className={styles.groupCount}>{list.length}</span>
+                  </div>
                   <ul className={styles.list}>
                     {list.map((v) => (
                       <ProjectRow
@@ -186,14 +189,14 @@ function ProjectRow({
   const { project, status, assessment, active, hold } = view
   const s = assessment?.summary
   const expanded = open && !view.draft
-  // Only the exceptions are tinted; within-reserve cards stay white. The tag carries the words.
+  // Only the exceptions are tinted; within-reserve rows stay on the white card. The tag carries the words.
   const tinted = status === 'caution' || status === 'short'
 
   return (
     <li
-      className={`${styles.card} ${tinted ? styles[`tint_${status}`] : ''}`}
+      className={`${styles.row} ${tinted ? `${styles.tinted} ${styles[`tint_${status}`]}` : ''}`}
       onClick={(e) => {
-        // Tapping anywhere on the card toggles it, except its action buttons.
+        // Tapping anywhere on the row toggles it, except its action buttons.
         const button = (e.target as HTMLElement).closest('button')
         if (button && !button.hasAttribute('data-row-header')) return
         onToggle()
@@ -216,7 +219,7 @@ function ProjectRow({
             </span>
           </span>
         </span>
-        {status && !view.draft && <Tag status={status} className={tinted ? styles.tagOnTint : undefined} />}
+        {status && !view.draft && <Tag status={status} onTint={tinted} />}
       </button>
 
       {expanded && s && (

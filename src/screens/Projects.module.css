@@ -1,21 +1,38 @@
 .groups {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
+/* One white card per group (Drafts, Assessments, Active jobs), titled like every other card title. */
 .group {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 20px 20px 8px;
+  border-radius: var(--r-card);
+  background: var(--neutral);
+}
+
+.groupHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .groupTitle {
-  padding-left: 4px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   line-height: normal;
-  color: var(--text-sub);
+  color: var(--text-strong);
+}
+
+.groupCount {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+  color: var(--muted);
 }
 
 .list {
@@ -24,20 +41,30 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
-/* One card per project. Within reserve stays white; below reserve and short on cash
-   get their status surface so the exceptions stand out, with the tag saying which. */
-.card {
+/* One row per project. Within-reserve rows sit on the card, split by hairlines; below reserve and
+   short on cash become a tinted tile so the exceptions stand out, with the tag saying which. */
+.row {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 16px 20px;
-  border-radius: var(--r-card);
-  background: var(--neutral);
+  padding: 16px 0;
   cursor: pointer;
-  transition: background-color 200ms ease;
+}
+
+.row:not(.tinted) + .row:not(.tinted) {
+  border-top: 1px solid var(--outline);
+}
+
+.tinted {
+  margin: 4px -12px;
+  padding: 16px 12px;
+  border-radius: var(--r-input);
+}
+
+.tinted:last-child {
+  margin-bottom: 12px;
 }
 
 .tint_caution {
@@ -46,11 +73,6 @@
 
 .tint_short {
   background: var(--status-short-surface);
-}
-
-/* On a tinted card the tag sits on white so it stays visible. */
-.tagOnTint {
-  background: var(--neutral);
 }
 
 .cardHeader {

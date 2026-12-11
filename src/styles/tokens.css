@@ -22,6 +22,9 @@
   --status-caution-surface: #f9f4dc;
   --status-caution: #b89c14;
   --status-short-surface: #fee2e2;
+  /* Deeper step of the same hue, for a tag sitting on a tinted card. */
+  --status-caution-strong: #f0df8e;
+  --status-short-strong: #fcc5c5;
   --error: #b91c1c;
 
   --scrim: rgba(19, 20, 22, 0.35);

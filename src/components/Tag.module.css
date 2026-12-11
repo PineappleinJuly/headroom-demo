@@ -23,3 +23,11 @@
 .short {
   background: var(--status-short-surface);
 }
+
+.onTint.caution {
+  background: var(--status-caution-strong);
+}
+
+.onTint.short {
+  background: var(--status-short-strong);
+}

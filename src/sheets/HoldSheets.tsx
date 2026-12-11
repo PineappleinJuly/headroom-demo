@@ -19,10 +19,7 @@ function RiskWarning({ summary, reserve }: { summary: Summary; reserve: number }
   const when = `${money(summary.lowest.closing)} on ${shortDate(summary.lowest.date)}`
   return (
     <div className={`${styles.warning} ${styles[summary.status]}`} role="alert">
-      <Tag status={summary.status} className={styles.tagOnTint} />
-      <p className={styles.warningTitle}>
-        {summary.status === 'short' ? 'This job leaves you short on cash.' : 'This job takes cash below your reserve.'}
-      </p>
+      <Tag status={summary.status} onTint />
       <p className={styles.warningText}>
         {summary.status === 'short'
           ? `Lowest balance ${when}. Cash is below $0 for ${summary.weeksBelowZero} of 13 weeks.`
