@@ -20,6 +20,7 @@ type SheetState =
   | { kind: 'release'; id: string }
   | { kind: 'hold'; id: string }
   | { kind: 'actions'; id: string }
+  | { kind: 'deleteDraft'; id: string }
   | { kind: 'demo' }
   | { kind: 'connect' }
   | null
@@ -125,7 +126,9 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
 
       <Sheet open={sheet?.kind === 'actions'} onClose={close} title={target?.name ?? ''}>
         <SheetActions>
-          {target && !target.active ? (
+          {target?.draft ? (
+            <Button onClick={() => show({ kind: 'deleteDraft', id: target.project.id })}>Delete draft</Button>
+          ) : target && !target.active ? (
             <Button
               onClick={() => {
                 close()
@@ -142,6 +145,21 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
           ) : null}
           <Button variant="sheetSecondary" onClick={close}>
             Cancel
+          </Button>
+        </SheetActions>
+      </Sheet>
+      <Sheet open={sheet?.kind === 'deleteDraft'} onClose={close} title="Delete this draft?">
+        <SheetText>{target?.name ?? 'This draft'} will be removed from Projects. This can’t be undone.</SheetText>
+        <SheetActions>
+          <Button onClick={close}>Keep draft</Button>
+          <Button
+            variant="sheetSecondary"
+            onClick={() => {
+              if (target) dispatch({ type: 'deleteProject', id: target.project.id })
+              close()
+            }}
+          >
+            Delete draft
           </Button>
         </SheetActions>
       </Sheet>
@@ -241,6 +259,7 @@ function ProjectCard({
             </span>
           </span>
         </button>
+        <MoreButton name={view.name} onClick={onMore} />
       </li>
     )
   }
@@ -257,13 +276,7 @@ function ProjectCard({
           {status && <Tag status={status} />}
         </span>
       </button>
-      <button type="button" className={styles.more} onClick={onMore} aria-label={`More actions for ${view.name}`}>
-        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-          <circle cx="4" cy="9" r="1.5" fill="currentColor" />
-          <circle cx="9" cy="9" r="1.5" fill="currentColor" />
-          <circle cx="14" cy="9" r="1.5" fill="currentColor" />
-        </svg>
-      </button>
+      <MoreButton name={view.name} onClick={onMore} />
 
       {open && (
         <div className={styles.details}>
@@ -296,6 +309,19 @@ function ProjectCard({
         </div>
       )}
     </li>
+  )
+}
+
+/** ⋯ secondary actions for one project. */
+function MoreButton({ name, onClick }: { name: string; onClick: () => void }) {
+  return (
+    <button type="button" className={styles.more} onClick={onClick} aria-label={`More actions for ${name}`}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <circle cx="4" cy="9" r="1.5" fill="currentColor" />
+        <circle cx="9" cy="9" r="1.5" fill="currentColor" />
+        <circle cx="14" cy="9" r="1.5" fill="currentColor" />
+      </svg>
+    </button>
   )
 }
 

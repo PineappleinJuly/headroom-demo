@@ -99,7 +99,8 @@ export function Adjust() {
   const save = () => {
     const existing = flow.projectId ? state.projects.find((p) => p.id === flow.projectId) : undefined
     const id = existing?.kind === 'assessment' ? existing.id : newId()
-    if (existing?.kind === 'draft') dispatch({ type: 'discardFlow' })
+    // A resumed draft becomes this assessment.
+    if (existing?.kind === 'draft') dispatch({ type: 'deleteProject', id: existing.id })
     dispatch({ type: 'saveAssessment', id, job })
     nav.reset({ name: 'projects', openId: id, savedName: job.name })
   }

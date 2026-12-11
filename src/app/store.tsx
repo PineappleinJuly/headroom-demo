@@ -60,6 +60,7 @@ export type Action =
   | { type: 'setTerms'; terms: Terms | null }
   | { type: 'saveDraft' }
   | { type: 'discardFlow' }
+  | { type: 'deleteProject'; id: string }
   | { type: 'saveAssessment'; id: string; job: Job }
   | { type: 'markActive'; id: string; hold: Hold | null }
   | { type: 'setHold'; id: string; hold: Hold | null }
@@ -88,7 +89,8 @@ function reducer(state: AppState, action: Action): AppState {
     case 'resumeDraft': {
       const p = state.projects.find((x) => x.id === action.id)
       if (!p || p.kind !== 'draft') return state
-      return { ...state, flow: { projectId: p.id, form: p.form, step: p.step, dirty: true, terms: null } }
+      // Nothing has changed yet: leaving without edits keeps the draft as it is, without asking.
+      return { ...state, flow: { projectId: p.id, form: p.form, step: p.step, dirty: false, terms: null } }
     }
     case 'openSaved': {
       const p = state.projects.find((x) => x.id === action.id)
@@ -123,16 +125,11 @@ function reducer(state: AppState, action: Action): AppState {
       const others = state.projects.filter((p) => p.id !== draft.id)
       return { ...state, flow: null, projects: [draft, ...others] }
     }
-    case 'discardFlow': {
-      const flow = state.flow
-      // Discarding a resumed draft removes it.
-      const drop = flow?.projectId && state.projects.find((p) => p.id === flow.projectId)?.kind === 'draft'
-      return {
-        ...state,
-        flow: null,
-        projects: drop ? state.projects.filter((p) => p.id !== flow!.projectId) : state.projects,
-      }
-    }
+    case 'discardFlow':
+      // Drops the work in progress only. A resumed draft stays in Projects as it was saved.
+      return { ...state, flow: null }
+    case 'deleteProject':
+      return { ...state, projects: state.projects.filter((p) => p.id !== action.id) }
     case 'saveAssessment': {
       const existing = state.projects.find((p) => p.id === action.id)
       const project: AssessmentProject = {

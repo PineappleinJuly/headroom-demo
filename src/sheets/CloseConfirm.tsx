@@ -5,8 +5,10 @@ import { Button } from '../components/Button'
 import { Sheet, SheetActions, SheetText } from '../components/Sheet'
 
 /**
- * Close button on steps 1–3. With nothing entered it closes at once; otherwise it
- * asks "Save your progress?" (02b-x). Save and close keeps a draft in Projects.
+ * Close button on steps 1–3. With nothing entered (or nothing changed in a resumed draft) it
+ * closes at once; otherwise it asks first (02b-x). Save and close keeps a draft in Projects.
+ * Discarding a resumed draft's changes keeps the draft as it was; deleting a draft is a
+ * separate, confirmed action in Projects.
  */
 export function useCloseFlow() {
   const { state, dispatch } = useStore()
@@ -25,9 +27,17 @@ export function useCloseFlow() {
     setOpen(true)
   }
 
+  const resumed = state.flow?.projectId
+    ? state.projects.some((p) => p.id === state.flow!.projectId && p.kind === 'draft')
+    : false
+
   const sheet = (
-    <Sheet open={open} onClose={() => setOpen(false)} title="Save your progress?">
-      <SheetText>You can come back to finish this assessment later from Projects.</SheetText>
+    <Sheet open={open} onClose={() => setOpen(false)} title={resumed ? 'Save changes to this draft?' : 'Save your progress?'}>
+      <SheetText>
+        {resumed
+          ? 'If you discard them, the draft stays in Projects as it was.'
+          : 'You can come back to finish this assessment later from Projects.'}
+      </SheetText>
       <SheetActions>
         <Button
           onClick={() => {
@@ -46,7 +56,7 @@ export function useCloseFlow() {
             dispatch({ type: 'discardFlow' })
           }}
         >
-          Discard
+          {resumed ? 'Discard changes' : 'Discard'}
         </Button>
       </SheetActions>
     </Sheet>

@@ -180,3 +180,12 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
   reserve", "Forecast below reserve", "Forecast short on cash".
 - **Reserve and Held in Relay** sit in two even columns (12 Medium label over a 16 SemiBold value) under a
   translucent divider, always shown ("None" when nothing is held).
+
+## Drafts: discard keeps, delete confirms (bug fix)
+
+- Closing a resumed draft without changes leaves at once; the draft stays as it was.
+- With changes, the close sheet asks "Save changes to this draft?" ("If you discard them, the draft stays in
+  Projects as it was."): Save and close / Discard changes. Discarding no longer deletes the draft.
+- Deleting is its own action: ⋯ on a draft card → Delete draft → "Delete this draft? {name} will be removed from
+  Projects. This can't be undone." with Keep draft (primary) and Delete draft.
+- Finishing a draft and saving it as an assessment still replaces the draft.

@@ -82,7 +82,7 @@ export function Result({ projectId }: { projectId?: string }) {
       : newId()
     const savedJob = formToJob(state.flow.form)
     // A resumed draft becomes this assessment.
-    if (state.flow.projectId && state.flow.projectId !== id) dispatch({ type: 'discardFlow' })
+    if (state.flow.projectId && state.flow.projectId !== id) dispatch({ type: 'deleteProject', id: state.flow.projectId })
     dispatch({ type: 'saveAssessment', id, job: savedJob })
     nav.reset({ name: 'projects', openId: id, savedName: savedJob.name })
   }
