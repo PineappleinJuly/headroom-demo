@@ -136,12 +136,13 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 ## Projects, comparison, unsaved work and warnings (after review)
 
 - **Projects:** each group (Drafts, Assessments, Active jobs) is a frosted panel (white 42%, radius 24, 24 apart)
-  with a 16 Bold title and the count. Inside, every project is a white card (radius 16, padding 16, 8 apart, 16
-  between content groups): the name (16 Bold, one line with ellipsis) over its lifecycle (Assessed or Active, 12
-  muted); the contract amount as the anchor (30 Titillium SemiBold, tabular numerals); the risk tag with the low
-  point ("Lowest $13,800 · Jan 11"); the two cash facts in one soft panel (#F4F6F5, radius 12) split by a hairline,
-  muted labels and right-aligned bold values; then "View details ›" as a text action and, for assessments only,
-  "Mark as active" as an outlined pill. Risk shows only in the tag, never in the card color. ⋯ holds the secondary
+  with a 16 Bold title and the count. Inside, every project is a white card (radius 16, padding 16, 8 apart). Collapsed (the default), it shows
+  only the name (16 Bold, one line with ellipsis), the contract amount as the anchor (30 Titillium SemiBold, tabular
+  numerals) and the risk tag at the right of the amount. Tapping it reveals the lifecycle and low point ("Assessed ·
+  Lowest $13,800 · Jan 11"), the two cash facts in one soft panel (#F4F6F5, radius 12) split by a hairline, muted
+  labels and right-aligned bold values, then "View details ›" as a text action and, for assessments only, "Mark as
+  active" as an outlined pill. A project just saved from a check opens on arrival; a draft continues where it was
+  left. Risk shows only in the tag, never in the card color. ⋯ holds the secondary
   actions: Explore different terms for assessments, Hold funds or Release hold for active jobs. A long list stays
   vertical; horizontal carousels hide items and make projects hard to find and compare.
 - **Release hold:** the confirmation states the consequence: the amount becomes available to spend and Home's

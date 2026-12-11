@@ -49,30 +49,29 @@
 
 /* One white card per project. Risk is carried by the tag, never by the card color. */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
   min-width: 0;
-  padding: 16px;
   border-radius: var(--r-card);
   background: var(--neutral);
 }
 
-.cardHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.titleText {
+/* The collapsed card: name, then the amount with the risk tag at the right. Tapping toggles. */
+.summary {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
   min-width: 0;
+  padding: 16px;
+  text-align: left;
+  border-radius: inherit;
 }
 
 .name {
+  padding-right: 32px;
   font-size: 16px;
   font-weight: 700;
   line-height: 22px;
@@ -82,51 +81,15 @@
   text-overflow: ellipsis;
 }
 
-.lifecycle {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: normal;
-  color: var(--muted);
-}
-
-/* ⋯ secondary actions: a 40px target drawn as a 32px circle. */
-.more {
-  position: relative;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  margin: -10px -10px -8px 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--text-sub);
-}
-
-.more::before {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-  transition: background-color 150ms ease;
-}
-
-.more:hover::before,
-.more:active::before {
-  background: rgba(19, 20, 22, 0.06);
-}
-
-.more svg {
-  position: relative;
-}
-
-.value {
+.amountRow {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-width: 0;
 }
 
-.amountRow {
+.amountText {
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -150,14 +113,46 @@
   color: var(--muted);
 }
 
-.riskRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
+/* ⋯ secondary actions: a 40px target drawn as a 32px circle, over the name row. */
+.more {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-sub);
 }
 
-.lowText {
+.more::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  transition: background-color 150ms ease;
+}
+
+.more:hover::before,
+.more:active::before {
+  background: rgba(19, 20, 22, 0.06);
+}
+
+.more svg {
+  position: relative;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: -4px;
+  padding: 0 16px 16px;
+  animation: reveal 220ms var(--ease-out) both;
+}
+
+.lifecycle {
   min-width: 0;
   font-size: 12px;
   font-weight: 500;
@@ -166,6 +161,22 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.draftRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.continue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
 }
 
 /* The two cash facts share one soft panel, split by a hairline. */
@@ -235,12 +246,12 @@
   opacity: 0.6;
 }
 
-.link svg {
+.chevron {
   color: var(--muted);
   transition: transform 150ms ease;
 }
 
-.link:hover svg {
+.link:hover .chevron {
   transform: translateX(2px);
 }
 
@@ -260,4 +271,11 @@
   font-weight: 400;
   line-height: 1.5;
   color: var(--muted);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
