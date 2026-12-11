@@ -2,13 +2,13 @@
 
 import { createContext, useContext, useEffect, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
 import { ACCOUNT, ACTIVE_JOBS, ASPEN_WINDOWS, BASELINE, OAK_DECK, WILLOW_ADDITION } from '../data/fixtures'
-import { addFlows, jobFlows, type Job } from '../engine/forecast'
-import { assessFlows, type Assessment, type Business, type Terms } from '../engine/scenarios'
+import { addFlows, jobFlows, scheduleIssue, type Job } from '../engine/forecast'
+import { assessFlows, coverageIssue, type Assessment, type Business, type Terms } from '../engine/scenarios'
 import { formFromJob, formToJob, newForm, syncDefaults } from './jobForm'
 import type { AppState, AssessmentProject, Flow, Hold, JobForm, Project, Step } from './types'
 
 const STORAGE_KEY = 'headroom-demo'
-const VERSION = 4
+const VERSION = 5
 
 function initialProjects(): Project[] {
   // Saved assessments: within reserve (newest, open by default), below reserve, short on cash.
@@ -44,7 +44,7 @@ export function initialState(): AppState {
     connected: true,
     projects: initialProjects(),
     flow: null,
-    seen: { paymentRules: false, aboutEstimate: false },
+    seen: { paymentRules: false, aboutEstimate: false, intro: false },
   }
 }
 
@@ -84,7 +84,8 @@ function reducer(state: AppState, action: Action): AppState {
     case 'setConnected':
       return { ...state, connected: action.connected }
     case 'clearProjects':
-      return { ...state, projects: [], flow: null }
+      // Jobs already under way are part of the sample business and its forecast, so they stay.
+      return { ...state, projects: state.projects.filter((p) => p.kind === 'preset'), flow: null }
     case 'startFlow':
       return { ...state, flow: { projectId: null, form: newForm(), step: 1, dirty: false, terms: null } }
     case 'resumeDraft': {
@@ -132,6 +133,8 @@ function reducer(state: AppState, action: Action): AppState {
     case 'deleteProject':
       return { ...state, projects: state.projects.filter((p) => p.id !== action.id) }
     case 'saveAssessment': {
+      // Never store a schedule that does not add up, or a job the forecast cannot count.
+      if (scheduleIssue(action.job) || coverageIssue(action.job)) return state
       const existing = state.projects.find((p) => p.id === action.id)
       const project: AssessmentProject = {
         kind: 'assessment',

@@ -93,6 +93,12 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
                     <h2 className={styles.groupTitle}>{title}</h2>
                     <span className={styles.groupCount}>{list.length}</span>
                   </div>
+                  {title === 'Assessments' && (
+                    <p className={styles.groupNote}>Checked, not in your forecast yet. Each is checked against your active jobs.</p>
+                  )}
+                  {title === 'Active jobs' && (
+                    <p className={styles.groupNote}>In your forecast. Tags show the whole business, not each job alone.</p>
+                  )}
                   <ul className={styles.list}>
                     {list.map((v) => (
                       <ProjectCard
@@ -137,7 +143,7 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
                 nav.push({ name: 'adjust' })
               }}
             >
-              Explore different terms
+              Compare terms
             </Button>
           ) : target?.project.kind === 'assessment' ? (
             <Button onClick={() => show({ kind: 'deactivate', id: target.project.id })}>
@@ -170,8 +176,8 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
         title={`Move ${target?.name ?? 'this job'} back to assessments?`}
       >
         <SheetText>
-          It leaves your Home overview and 13-week forecast. Use this if you marked it active by mistake or the job
-          won’t go ahead. You can mark it active again later.
+          It leaves your Home overview and 13-week forecast. Use this if you added it by mistake or the job won’t go
+          ahead. You can add it again later.
         </SheetText>
         {target?.hold && (
           <RelayPanel title="Hold in Relay is released">
@@ -195,7 +201,7 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
       <Sheet open={sheet?.kind === 'saved'} onClose={close} title="Saved to Projects">
         <SheetText>
           {lastSheet?.kind === 'saved' ? lastSheet.name : ''} is saved as an assessment. It is not counted in your Home
-          overview until you mark it as active.
+          overview until you add it to your forecast.
         </SheetText>
         <SheetActions>
           <Button onClick={close}>Got it</Button>
@@ -244,7 +250,7 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
  * One project card, using progressive disclosure. Collapsed (the default), the header shows the
  * name with a chevron, then the contract amount and the risk tag. Tapping the header opens the
  * card in place, on the same white surface: a hairline, the lowest closing balance as the anchor,
- * the two cash facts in one soft panel, and View details / Mark as active. ⋯ joins the chevron at
+ * the two cash facts in one soft panel, and View details / Add to forecast. ⋯ joins the chevron at
  * the top right while open. The header never moves.
  */
 function ProjectCard({
@@ -343,10 +349,10 @@ function ProjectCard({
           <div className={styles.details}>
             {s && (
               <div className={styles.low}>
-                <span className={styles.lowLabel}>Lowest closing balance</span>
+                <span className={styles.lowLabel}>Lowest projected balance</span>
                 <span className={styles.lowLine}>
                   <span className={styles.lowValue}>{money(s.lowest.closing)}</span>
-                  <span className={styles.lowDate}>{shortDate(s.lowest.date)}</span>
+                  <span className={styles.lowDate}>week of {shortDate(s.lowest.date)}</span>
                 </span>
               </div>
             )}
@@ -367,7 +373,7 @@ function ProjectCard({
               </button>
               {!active ? (
                 <Button variant="outline" className={styles.pill} onClick={onMarkActive}>
-                  Mark as active
+                  Add to forecast
                 </Button>
               ) : hold ? (
                 <Button variant="outline" className={styles.pill} onClick={onRelease}>

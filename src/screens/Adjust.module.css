@@ -189,6 +189,60 @@
   color: var(--muted);
 }
 
+/* Payment schedule with the changed terms, so the full redistribution is visible. */
+.schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--r-input);
+  background: var(--surface);
+}
+
+.scheduleTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.scheduleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.scheduleName {
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.scheduleWhen {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.scheduleValue {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scheduleTotal {
+  padding-top: 6px;
+  border-top: 1px solid var(--outline);
+}
+
+.lateScope {
+  margin-top: -12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 .lateGroup {
   display: flex;
   flex-direction: column;

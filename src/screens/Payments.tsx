@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { jobWeekDate, shortDate } from '../engine/dates'
 import { money, signedMoney } from '../engine/format'
-import { paymentAmount } from '../engine/forecast'
+import { paymentAmounts } from '../engine/forecast'
 import { checkDetails, firstMissingPayment, totalPercent } from '../app/jobForm'
 import { useNav } from '../app/navigator'
 import { useStore } from '../app/store'
@@ -33,6 +33,7 @@ export function Payments() {
   const { contract: contractValue, start } = checkDetails(form)
   const contract = contractValue ?? 0
   const pct = totalPercent(form)
+  const amounts = paymentAmounts(contract, form.payments)
 
   const next = () => {
     const missing = firstMissingPayment(form)
@@ -43,20 +44,20 @@ export function Payments() {
 
   return (
     <Screen label="Payments, step 3 of 3">
-      <TaskHeader step={3} onPress={requestClose} />
+      <TaskHeader step={3} onPress={requestClose} onBack={() => nav.pop()} />
       <Block>
         <Card>
           <TitleBlock
-            title="When customers pay"
+            title="Expected customer payments"
             info={<InfoButton label="Payment rules" onClick={() => setRulesOpen(true)} />}
-            helper="Timing is relative to the job start."
+            helper="Dates are the week you expect each payment to clear."
             action={
               <Button variant="secondary" onClick={() => nav.push({ name: 'editPayments' })}>
                 Edit
               </Button>
             }
           />
-          {form.payments.map((p) =>
+          {form.payments.map((p, i) =>
             p.week == null ? (
               <LineItem
                 key={p.id}
@@ -73,7 +74,7 @@ export function Payments() {
                 id={`payment-${p.id}`}
                 name={p.name}
                 detail={`${start ? shortDate(jobWeekDate(start, p.week)) : `Week ${p.week}`} · ${p.percent}% of contract`}
-                value={signedMoney(paymentAmount(contract, p.percent))}
+                value={signedMoney(amounts[i])}
                 tone="in"
               />
             ),
@@ -81,8 +82,8 @@ export function Payments() {
           <Divider />
           <LineItem
             name="Total"
-            detail={`${pct}% allocated`}
-            value={money(form.payments.reduce((s, p) => s + paymentAmount(contract, p.percent), 0))}
+            detail={`${money(amounts.reduce((a, b) => a + b, 0))} of ${money(contract)} scheduled · ${pct}%`}
+            value={money(amounts.reduce((s, a) => s + a, 0))}
           />
         </Card>
       </Block>

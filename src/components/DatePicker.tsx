@@ -7,7 +7,8 @@ import { Sheet, SheetActions } from './Sheet'
 import styles from './Field.module.css'
 import own from './DatePicker.module.css'
 
-const YEARS = [2026, 2027, 2028]
+// Only the years the sample forecast covers (Nov 30, 2026 – Feb 28, 2027).
+const YEARS = [2026, 2027]
 
 function daysIn(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate()

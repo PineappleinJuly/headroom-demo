@@ -73,8 +73,10 @@
   color: var(--prefilled);
 }
 
+/* Sample values are real inputs to the calculation, so they stay readable (about 7:1 on the
+   field surface); the "Sample values" note says they are examples, not the text color. */
 .prefilled {
-  color: var(--prefilled);
+  color: var(--text-sub);
 }
 
 .input:focus.prefilled,

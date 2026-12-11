@@ -4,7 +4,7 @@ import { NEW_JOB_PREFILL } from '../data/fixtures'
 import { dateParts, durationWeeks, makeDate, type ISODate } from '../engine/dates'
 import { parseMoney } from '../engine/format'
 import type { Job } from '../engine/forecast'
-import { defaultCosts, defaultPayments } from '../engine/scenarios'
+import { coverageIssue, defaultCosts, defaultPayments } from '../engine/scenarios'
 import type { JobForm } from './types'
 
 export const FIELDS = ['name', 'contract', 'startDay', 'startMonth', 'startYear', 'endDay', 'endMonth', 'endYear'] as const
@@ -95,6 +95,11 @@ export function checkDetails(form: JobForm): DetailCheck {
     if (!end) errors.endDay = 'Enter a valid date'
   }
   if (start && end && end <= start) errors.endDay = 'End date must be after start date'
+  // The whole job must fall inside the sample forecast, or its money could not be counted.
+  else if (start && end) {
+    const outside = coverageIssue({ start, end })
+    if (outside) errors.endDay = outside
+  }
 
   const duration = start && end && end > start ? durationWeeks(start, end) : null
   return { errors, start, end, contract, duration, valid: Object.keys(errors).length === 0 }

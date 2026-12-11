@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { UnsavedSheet } from './UnsavedSheet'
 import { jobWeekDate, shortDate } from '../engine/dates'
 import { money } from '../engine/format'
-import { paymentAmount, type PaymentLine } from '../engine/forecast'
+import { paymentAmounts, type PaymentLine } from '../engine/forecast'
 import { checkDetails } from '../app/jobForm'
 import { useLeaveGuard, useNav } from '../app/navigator'
 import { newId, useStore } from '../app/store'
@@ -44,6 +44,7 @@ export function EditPayments() {
     })),
   ]
   const total = rows.reduce((s, r) => s + r.percent, 0)
+  const amounts = paymentAmounts(contract ?? 0, rows)
   const valid = total === 100 && rows.every((r) => r.name.trim())
 
   const update = (id: string, patch: Partial<PaymentLine>) => {
@@ -61,7 +62,7 @@ export function EditPayments() {
       <SheetHeader label="Cancel" onPress={() => nav.pop()} />
       <Block>
         <Card>
-          {rows.map((r) => (
+          {rows.map((r, i) => (
             <SwipeRow
               key={r.id}
               enabled={!BUILT_IN.has(r.id)}
@@ -104,7 +105,7 @@ export function EditPayments() {
                     />
                   </Field>
                   <Field label="Amount" size="sheet" className={styles.grow}>
-                    <span className={styles.readonly}>{money(paymentAmount(contract ?? 0, r.percent))}</span>
+                    <span className={styles.readonly}>{money(amounts[i])}</span>
                   </Field>
                 </div>
               </div>
@@ -114,8 +115,8 @@ export function EditPayments() {
           <div className={styles.group}>
             <LineItem
               name="Total"
-              detail={`${total}% allocated`}
-              value={money(rows.reduce((s, r) => s + paymentAmount(contract ?? 0, r.percent), 0))}
+              detail={`${total}% of the contract scheduled`}
+              value={money(amounts.reduce((s, a) => s + a, 0))}
             />
             {total !== 100 && <FieldError>Payments must add up to 100%</FieldError>}
           </div>

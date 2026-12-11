@@ -20,6 +20,10 @@ export function AppHeader({ onAvatar, onAddJob }: { onAvatar: () => void; onAddJ
       <Glass className={`${styles.glass} ${styles.avatar}`} onClick={onAvatar} aria-label="Profile and demo settings">
         <span>US</span>
       </Glass>
+      {/* Always visible inside the phone: this is a demo on sample data. Opens the demo menu. */}
+      <button type="button" className={styles.demoChip} onClick={onAvatar}>
+        Demo · Sample data
+      </button>
       <Button variant="primarySmall" onClick={onAddJob}>
         Add a new job
       </Button>
@@ -27,38 +31,60 @@ export function AppHeader({ onAvatar, onAddJob }: { onAvatar: () => void; onAddJ
   )
 }
 
-/** Task-flow header: glass close (or back) button, and the step progress bar on steps 1–3. */
+const STEP_NAMES = ['Job details', 'Costs', 'Payments'] as const
+
+/**
+ * Task-flow header: glass close (or back) button, and on steps 1–3 the named step and its
+ * progress bar. From step 2 on, back goes to the previous step and close sits at the right.
+ */
 export function TaskHeader({
   kind = 'close',
   onPress,
   step,
+  onBack,
 }: {
   kind?: 'close' | 'back'
   onPress: () => void
   step?: 1 | 2 | 3
+  /** Steps 2–3: go back to the previous step, keeping everything entered. */
+  onBack?: () => void
 }) {
   return (
     <header className={styles.header}>
       <div className={styles.row}>
-        <GlassButton
-          icon={kind === 'close' ? closeIcon : backIcon}
-          label={kind === 'close' ? 'Close' : 'Back'}
-          onClick={onPress}
-        />
+        {onBack ? (
+          <GlassButton icon={backIcon} label={`Back to ${STEP_NAMES[(step ?? 2) - 2].toLowerCase()}`} onClick={onBack} />
+        ) : (
+          <GlassButton
+            icon={kind === 'close' ? closeIcon : backIcon}
+            label={kind === 'close' ? 'Close' : 'Back'}
+            onClick={onPress}
+          />
+        )}
         {step && (
-          <div
-            className={styles.progress}
-            role="progressbar"
-            aria-label="Step"
-            aria-valuemin={1}
-            aria-valuemax={3}
-            aria-valuenow={step}
-            aria-valuetext={`Step ${step} of 3`}
-          >
-            {[1, 2, 3].map((n) => (
-              <span key={n} className={`${styles.segment} ${n <= step ? styles.done : ''}`} />
-            ))}
+          <div className={styles.progress}>
+            <div
+              className={styles.segments}
+              role="progressbar"
+              aria-label="Step"
+              aria-valuemin={1}
+              aria-valuemax={3}
+              aria-valuenow={step}
+              aria-valuetext={`Step ${step} of 3: ${STEP_NAMES[step - 1]}`}
+            >
+              {[1, 2, 3].map((n) => (
+                <span key={n} className={`${styles.segment} ${n <= step ? styles.done : ''}`} />
+              ))}
+            </div>
+            <span className={styles.stepName} aria-hidden="true">
+              Step {step} of 3 · {STEP_NAMES[step - 1]}
+            </span>
           </div>
+        )}
+        {onBack && (
+          <span className={styles.end}>
+            <GlassButton icon={closeIcon} label="Close" onClick={onPress} />
+          </span>
         )}
       </div>
     </header>

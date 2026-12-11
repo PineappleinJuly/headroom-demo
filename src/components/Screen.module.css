@@ -71,3 +71,19 @@
   background: var(--outline);
   flex-shrink: 0;
 }
+
+/* Content scrolling up passes under a soft frosted band, not through the status bar and island. */
+.topFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--top-fade, 50px);
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(236, 242, 240, 0.55), rgba(236, 242, 240, 0));
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}

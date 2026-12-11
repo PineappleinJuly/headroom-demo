@@ -215,6 +215,7 @@ h3 {
 @media (max-width: 480px) {
   :root {
     --header-top: max(16px, calc(env(safe-area-inset-top) + 8px));
+    --top-fade: env(safe-area-inset-top);
     --safe-bottom-extra: env(safe-area-inset-bottom);
   }
 }

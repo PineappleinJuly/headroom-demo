@@ -30,6 +30,7 @@ export const Screen = forwardRef<HTMLDivElement, Props>(function Screen(
           {children}
         </div>
       </div>
+      <div className={styles.topFade} aria-hidden="true" />
       {overlay}
     </section>
   )

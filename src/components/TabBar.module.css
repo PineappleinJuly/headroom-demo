@@ -11,6 +11,12 @@
   z-index: 5;
 }
 
+/* A deep teal tint under the glass keeps white icons and labels readable when the bar
+   floats over white cards, not only over the page background. */
+.bar.bar {
+  background-color: rgba(22, 56, 51, 0.5);
+}
+
 .tab {
   position: relative;
   flex: 1 0 0;
@@ -36,6 +42,28 @@
 .tab img {
   width: 24px;
   height: 24px;
+}
+
+/* Tabs not built in this demo: dimmed, with a small "Soon" mark. */
+.unbuilt > img,
+.unbuilt > span:last-child {
+  opacity: 0.55;
+}
+
+.soon {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  margin-left: 6px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #16382f;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 10px;
+  text-shadow: none;
+  letter-spacing: 0.02em;
 }
 
 /* Selected tab label; the capsule behind it is a separate glass layer. */

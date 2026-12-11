@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { ACCOUNT, ASPEN_WINDOWS, BASELINE, NEW_JOB_PREFILL, OAK_DECK, WILLOW_ADDITION } from '../data/fixtures'
 import { calendarWeek, durationWeeks, shortDate, weekStart } from './dates'
-import { addFlows, forecast, jobFlows, splitCost, type Job } from './forecast'
+import { addFlows, forecast, jobCashFlows, jobFlows, paymentAmounts, scheduleIssue, splitCost, type Job } from './forecast'
 import { money, signedMoney } from './format'
 import {
   applyTerms,
   assess,
   assessFlows,
+  coverageIssue,
   defaultCosts,
   defaultPayments,
   lateTest,
+  maxDeposit,
   shortfallCause,
   suggestions,
   termsOf,
@@ -187,5 +189,83 @@ describe('golden: saved assessments below reserve and short on cash (05-viii)', 
     const { summary: s } = assess(business, WILLOW_ADDITION)
     expect(label(s)).toBe('\u2212$6,400 · Dec 28')
     expect(s.status).toBe('short')
+  })
+})
+
+describe('QA P0-01: changing terms never changes the money that exists', () => {
+  const receipts = (job: Job) => {
+    const { flows, outside } = jobCashFlows(job)
+    return flows.reduce((s, f) => s + f.in, 0) + outside.in
+  }
+
+  it('10/80/10 schedule, deposit raised to 30%: total stays the $60,000 contract', () => {
+    const base = mapleJob()
+    base.payments = base.payments.map((p) => ({ ...p, percent: { deposit: 10, progress: 80, completion: 10 }[p.id]! }))
+    const job = applyTerms(base, { ...termsOf(base), deposit: 30 })
+    expect(job.payments.map((p) => p.percent)).toEqual([30, 70, 0])
+    expect(scheduleIssue(job)).toBeNull()
+    expect(receipts(job)).toBe(60000)
+  })
+
+  it('a deposit above what the other payments hold is capped, never invented', () => {
+    const base = mapleJob()
+    base.payments = base.payments.map((p) => ({ ...p, percent: { deposit: 90, progress: 5, completion: 5 }[p.id]! }))
+    expect(maxDeposit(base)).toBe(30)
+    const job = applyTerms(base, { ...termsOf(base), deposit: 30 })
+    expect(job.payments.reduce((s, p) => s + p.percent, 0)).toBe(100)
+  })
+
+  it('every deposit from 0 to the limit keeps 100% for each saved job', () => {
+    for (const job of [mapleJob(), OAK_DECK, ASPEN_WINDOWS, WILLOW_ADDITION]) {
+      for (let d = 0; d <= maxDeposit(job); d++) {
+        const next = applyTerms(job, { ...termsOf(job), deposit: d })
+        expect(scheduleIssue(next)).toBeNull()
+        expect(receipts(next)).toBe(job.contract)
+      }
+    }
+  })
+
+  it('odd-dollar contracts reconcile to the dollar', () => {
+    const amounts = paymentAmounts(60001, [{ percent: 33 }, { percent: 33 }, { percent: 34 }])
+    expect(amounts.reduce((s, a) => s + a, 0)).toBe(60001)
+  })
+
+  it('suggestions only use valid schedules', () => {
+    for (const s of suggestions(business, WILLOW_ADDITION, 3)) {
+      expect(scheduleIssue(applyTerms(WILLOW_ADDITION, s.terms))).toBeNull()
+    }
+  })
+})
+
+describe('QA P0-02: a job outside the forecast is never assessed as fine', () => {
+  it('a June 2027 job is outside coverage', () => {
+    expect(coverageIssue({ start: '2027-06-07', end: '2027-07-19' })).toMatch(/sample forecast covers/)
+  })
+
+  it('a job ending after Feb 28, 2027 is outside coverage', () => {
+    expect(coverageIssue({ start: '2027-01-18', end: '2027-03-15' })).not.toBeNull()
+  })
+
+  it('the sample jobs are inside coverage', () => {
+    for (const job of [mapleJob(), OAK_DECK, ASPEN_WINDOWS, WILLOW_ADDITION]) expect(coverageIssue(job)).toBeNull()
+  })
+
+  it('money pushed past the window by a late payment is reported, not dropped', () => {
+    const late = lateTest(business, OAK_DECK)
+    expect(late[0].pastWindow).toBe(0)
+    const twoLate = late[2]
+    const counted = assess(business, OAK_DECK, 2).weeks.reduce((s, w) => s + w.in, 0)
+    const baselineIn = BASELINE.reduce((s, f) => s + f.in, 0)
+    expect(counted - baselineIn + twoLate.pastWindow).toBe(OAK_DECK.contract)
+  })
+})
+
+describe('QA P0-02: step 1 blocks dates outside the forecast before any data entry', () => {
+  it('June–July 2027 shows the coverage message and is not valid', async () => {
+    const { newForm, checkDetails } = await import('../app/jobForm')
+    const form = { ...newForm(), startMonth: 6, startYear: 2027, startDay: '7', endMonth: 7, endYear: 2027, endDay: '19' }
+    const check = checkDetails(form)
+    expect(check.valid).toBe(false)
+    expect(check.errors.endDay).toMatch(/sample forecast covers Nov 30, 2026 to Feb 28, 2027/)
   })
 })

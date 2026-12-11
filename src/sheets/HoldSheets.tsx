@@ -1,4 +1,4 @@
-// Mark as active (05-ii), Release hold (05-v) and Hold funds sheets.
+// Add to forecast (05-ii), Release hold (05-v) and Hold funds sheets. Holds are simulated.
 
 import { shortDate } from '../engine/dates'
 import { money } from '../engine/format'
@@ -11,7 +11,8 @@ import { Tag } from '../components/Tag'
 import type { Summary } from '../engine/status'
 import styles from './HoldSheets.module.css'
 
-const HOLD_NOTE = 'Held funds stay in your account but are not available to spend. Release anytime.'
+const HOLD_NOTE =
+  'Simulated in this demo. Held funds stay in your account but are not available to spend. Release anytime. A hold does not change the forecast.'
 
 /** Warning shown before activating a job that is below the reserve or short on cash. */
 function RiskWarning({ summary, reserve }: { summary: Summary; reserve: number }) {
@@ -48,20 +49,18 @@ export function MarkActiveSheet({
   onConfirm: (withHold: boolean) => void
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title={`Mark ${name} as active?`}>
-      <SheetText>It will count in your Home overview and 13-week forecast.</SheetText>
+    <Sheet open={open} onClose={onClose} title={`Add ${name} to your forecast?`}>
+      <SheetText>It will count in your Home overview and 13-week forecast. Other assessments are rechecked against it.</SheetText>
       {summary && reserve != null && <RiskWarning summary={summary} reserve={reserve} />}
       {plan && (
-        <RelayPanel title="Hold funds in Relay">
+        <RelayPanel title="Hold funds in Relay · demo">
           {holdSentence(plan)} {HOLD_NOTE}
         </RelayPanel>
       )}
       <SheetActions>
-        {plan && (
-          <Button onClick={() => onConfirm(true)}>Mark active and hold funds</Button>
-        )}
+        {plan && <Button onClick={() => onConfirm(true)}>Add and hold funds</Button>}
         <Button variant={plan ? 'sheetSecondary' : 'primary'} onClick={() => onConfirm(false)}>
-          Mark active only
+          Add to forecast only
         </Button>
       </SheetActions>
     </Sheet>
@@ -82,18 +81,14 @@ export function ReleaseHoldSheet({
   onConfirm: () => void
 }) {
   if (!hold) return null
-  const weekly = hold.then ? ` The weekly ${money(hold.then.weekly)} for ${hold.then.costName} stops being set aside too.` : ''
   return (
     <Sheet open={open} onClose={onClose} title={`Release the hold on ${name}?`}>
-      <SheetText>
-        {money(hold.amount)} becomes available to spend. Your available cash on Home rises by {money(hold.amount)}; the
-        job stays active and the forecast does not change.
-      </SheetText>
+      <SheetText>{money(hold.amount)} becomes available to spend. The job stays in your forecast.</SheetText>
       <div className={`${styles.warning} ${styles.caution}`} role="alert">
         <p className={styles.warningTitle}>The {hold.costName} cost is still due {shortDate(hold.date)}</p>
         <p className={styles.warningText}>
           This money was set aside to pay it. If you spend it on something else, you may not have enough when the
-          cost is due.{weekly}
+          cost is due.
         </p>
       </div>
       <SheetActions>
@@ -123,7 +118,7 @@ export function HoldFundsSheet({
   return (
     <Sheet open={open} onClose={onClose} title={`Hold funds for ${name}?`}>
       <SheetText>Your available cash on Home drops by {money(plan.amount)}. The forecast does not change.</SheetText>
-      <RelayPanel title="Hold funds in Relay">
+      <RelayPanel title="Hold funds in Relay · demo">
         {holdSentence(plan)} {HOLD_NOTE}
       </RelayPanel>
       <SheetActions>

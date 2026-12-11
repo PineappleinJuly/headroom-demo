@@ -126,7 +126,7 @@ export function EditCosts() {
               margin == null
                 ? 'Needs more information'
                 : margin >= 0
-                  ? `Leaves a ${money(margin)} margin (${percent(contract ? (margin / contract) * 100 : 0)})`
+                  ? `${money(margin)} left after entered job costs (${percent(contract ? (margin / contract) * 100 : 0)})`
                   : `Costs are ${money(-margin)} more than the contract`
             }
             value={total == null ? 'N/A' : money(-total)}

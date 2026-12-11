@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { calendarWeek, daysBetween, jobWeekDate, shortDate, WEEK0, addWeeks } from '../engine/dates'
+import { calendarWeek, daysBetween, HORIZON, jobWeekDate, shortDate, WEEK0, weekStart } from '../engine/dates'
 import { money, signedMoney } from '../engine/format'
-import { jobDuration, paymentAmount } from '../engine/forecast'
-import { applyTerms, assess, DEPOSIT_LIMIT, lateTest, termsOf, type Terms } from '../engine/scenarios'
-import { STATUS_LABEL, type Summary } from '../engine/status'
+import { jobDuration, paymentAmount, paymentAmounts } from '../engine/forecast'
+import { applyTerms, assess, lateTest, maxDeposit, termsOf, type Terms } from '../engine/scenarios'
+import type { Summary } from '../engine/status'
 import { formToJob } from '../app/jobForm'
 import { useLeaveGuard, useNav } from '../app/navigator'
 import { newId, useStore } from '../app/store'
@@ -18,7 +18,6 @@ import { Tag } from '../components/Tag'
 import { UnsavedSheet } from '../sheets/UnsavedSheet'
 import styles from './Adjust.module.css'
 
-const LAST_START = addWeeks(WEEK0, 12)
 
 function shiftText(weeks: number): string {
   if (weeks === 0) return 'Costs and payments keep their weekly pattern from the start date.'
@@ -28,7 +27,7 @@ function shiftText(weeks: number): string {
 }
 
 function lowestText(s: Summary): string {
-  return `${money(s.lowest.closing)} · ${shortDate(s.lowest.date)}`
+  return `${money(s.lowest.closing)} · week of ${shortDate(s.lowest.date)}`
 }
 
 /** 04 · Adjust and test: change the deposit, progress week or start date, compare, and test late payments. */
@@ -92,9 +91,18 @@ export function Adjust() {
 
   const setTerms = (patch: Partial<Terms>) => dispatch({ type: 'setTerms', terms: { ...terms, ...patch } })
 
+  // The deposit can only grow by what the other payments can give up, so the total stays 100%.
+  const depositMax = maxDeposit(original)
   const depositShown = depositText ?? String(terms.deposit)
   const depositNumber = Number(depositShown)
-  const depositError = depositShown !== '' && depositNumber > DEPOSIT_LIMIT ? `Enter 0–${DEPOSIT_LIMIT}%` : undefined
+  const depositError =
+    depositShown !== '' && depositNumber > depositMax ? `Enter 0–${depositMax}% so payments still add up to 100%` : undefined
+  // The latest start that keeps the whole job inside the sample forecast.
+  const lastStart = weekStart(HORIZON - duration + 1)
+  const schedule = paymentAmounts(job.contract, job.payments)
+  const savedPlan = savedProject?.kind === 'assessment'
+  const originLabel = savedPlan ? 'Saved plan' : 'As entered'
+
 
   const save = () => {
     const existing = flow.projectId ? state.projects.find((p) => p.id === flow.projectId) : undefined
@@ -105,9 +113,6 @@ export function Adjust() {
     nav.reset({ name: 'projects', openId: id, savedName: job.name })
   }
 
-  const headroomCaption =
-    s.status === 'short' ? 'at the lowest point\u00a0·\u00a0' : `${s.headroom >= 0 ? 'above' : 'below'} your reserve at the lowest point\u00a0·\u00a0`
-
   return (
     <Screen
       ref={scrollRef}
@@ -117,7 +122,7 @@ export function Adjust() {
         <div className={`${styles.sticky} ${compact ? styles.stickyOn : ''}`} aria-hidden={!compact}>
           <Tag status={s.status} />
           <span className={styles.stickyFigure}>
-            {money(s.status === 'short' ? s.lowest.closing : Math.abs(s.headroom))}
+            {money(s.lowest.closing)}
           </span>
           <span className={styles.stickyDate}>{lowestText(s)}</span>
         </div>
@@ -134,18 +139,25 @@ export function Adjust() {
                 <InfoButton label="About this estimate" onClick={() => setAboutOpen(true)} />
               </div>
               <div className={styles.headroom}>
-                <Figure value={s.status === 'short' ? s.lowest.closing : Math.abs(s.headroom)} />
+                <Figure value={s.lowest.closing} />
                 <p className={styles.caption}>
-                  {headroomCaption}
-                  <strong className="nowrap">{shortDate(s.lowest.date)}</strong>
+                  Lowest projected balance · week of <strong className="nowrap">{shortDate(s.lowest.date)}</strong>
                 </p>
               </div>
             </div>
             <Divider />
             <Details>
-              <DetailRow bold label="Lowest closing balance" value={lowestText(s)} />
+              <DetailRow
+                bold
+                label={s.headroom >= 0 ? 'Above your reserve' : 'Below your reserve'}
+                value={money(Math.abs(s.headroom))}
+              />
               <DetailRow bold label="Minimum reserve" value={money(business.reserve)} />
-              <DetailRow bold label="Change from original" value={change === 0 ? 'No change' : signedMoney(change)} />
+              <DetailRow
+                bold
+                label={`Change from ${originLabel.toLowerCase()}`}
+                value={change === 0 ? 'No change' : signedMoney(change)}
+              />
             </Details>
           </Card>
         </div>
@@ -174,23 +186,41 @@ export function Adjust() {
                   const text = e.target.value.replace(/[^0-9]/g, '')
                   setDepositText(text)
                   const n = Number(text || 0)
-                  if (n <= DEPOSIT_LIMIT) setTerms({ deposit: n })
+                  if (n <= depositMax) setTerms({ deposit: n })
                 }}
                 onBlur={() => setDepositText(null)}
               />
               <span className={styles.equals}>= {money(paymentAmount(job.contract, terms.deposit))}</span>
             </div>
           </Field>
-          <Field label="Progress payment" hint="Paid at installation. An earlier draw brings cash in sooner.">
+          <Field label="Progress payment" hint="Choose when you expect this payment to clear.">
             <Stepper
               label="Progress payment week"
               value={terms.progressWeek}
               min={1}
               max={duration}
-              format={(w) => `Week ${w} · ${shortDate(jobWeekDate(terms.start, w))}`}
+              format={(w) => `Job week ${w} · week of ${shortDate(jobWeekDate(terms.start, w))}`}
               onChange={(w) => setTerms({ progressWeek: w })}
             />
           </Field>
+          <div className={styles.schedule} aria-label="Payment schedule with your terms">
+            <p className={styles.scheduleTitle}>Payment schedule with your terms</p>
+            {job.payments.map((p, i) => (
+              <div key={p.id} className={styles.scheduleRow}>
+                <span className={styles.scheduleName}>
+                  {p.name} · {p.percent}%
+                  {p.week != null && <span className={styles.scheduleWhen}> · week of {shortDate(jobWeekDate(terms.start, p.week))}</span>}
+                </span>
+                <span className={styles.scheduleValue}>{money(schedule[i])}</span>
+              </div>
+            ))}
+            <div className={`${styles.scheduleRow} ${styles.scheduleTotal}`}>
+              <span className={styles.scheduleName}>Total</span>
+              <span className={styles.scheduleValue}>
+                {money(schedule.reduce((a, b) => a + b, 0))} of {money(job.contract)}
+              </span>
+            </div>
+          </div>
           <Field
             label="Start date"
             htmlFor="start-date"
@@ -201,7 +231,7 @@ export function Adjust() {
               title="Start date"
               value={terms.start}
               min={WEEK0}
-              max={LAST_START}
+              max={lastStart}
               onChange={(iso) => {
                 if (calendarWeek(iso) >= 1) setTerms({ start: iso })
               }}
@@ -213,7 +243,7 @@ export function Adjust() {
 
       <Block>
         <Card>
-          <CardTitle>Original vs your terms</CardTitle>
+          <CardTitle>{originLabel} vs your terms</CardTitle>
           {(() => {
             const rows = [
               { label: 'Start', unchanged: 'start', before: shortDate(base.start), after: shortDate(terms.start) },
@@ -230,7 +260,9 @@ export function Adjust() {
             if (changed.length === 0) {
               return (
                 <p className={styles.noChange}>
-                  Same as the original terms. Change the deposit, progress week or start date above to compare.
+                  {savedPlan
+                    ? 'Change a term to compare it with your saved plan.'
+                    : 'Change a term above to compare it with the terms you entered.'}
                 </p>
               )
             }
@@ -240,9 +272,9 @@ export function Adjust() {
               return (
                 <section
                   className={`${styles.side} ${mine ? styles[`side_${s.status}`] : ''}`}
-                  aria-label={mine ? 'Your terms' : 'Original'}
+                  aria-label={mine ? 'Your terms' : originLabel}
                 >
-                  <p className={mine ? styles.sideTitleMine : styles.sideTitle}>{mine ? 'Your terms' : 'Original'}</p>
+                  <p className={mine ? styles.sideTitleMine : styles.sideTitle}>{mine ? 'Your terms' : originLabel}</p>
                   {changed.map((r) => (
                     <div key={r.label} className={styles.sideItem}>
                       <span className={styles.sideLabel}>{r.label}</span>
@@ -297,7 +329,10 @@ export function Adjust() {
 
       <Block>
         <Card>
-          <CardTitle>Late payment test</CardTitle>
+          <CardTitle>If this job’s payments arrive late</CardTitle>
+          <p className={styles.lateScope}>
+            Moves this job’s deposit and other payments later. Its costs and your other jobs stay as planned.
+          </p>
           {late.map((c, i) => (
             <div key={c.lateWeeks} className={styles.lateGroup}>
               {i > 0 && <Divider />}
@@ -306,10 +341,12 @@ export function Adjust() {
                   <p className={styles.lateName}>
                     {c.lateWeeks === 0 ? 'On time' : c.lateWeeks === 1 ? '1 week late' : `${c.lateWeeks} weeks late`}
                   </p>
-                  <p className={styles.lateResult}>Lowest {lowestText(c.result)}</p>
+                  <p className={styles.lateResult}>
+                    Lowest {lowestText(c.result)}
+                    {c.pastWindow > 0 && ` · ${money(c.pastWindow)} moves past Feb 28, outside this forecast`}
+                  </p>
                 </div>
                 <Tag status={c.result.status} />
-                <span className="visually-hidden">{STATUS_LABEL[c.result.status]}</span>
               </div>
             </div>
           ))}
@@ -317,14 +354,14 @@ export function Adjust() {
       </Block>
 
       <Block>
-        <Button onClick={save}>Save to Projects</Button>
+        <Button onClick={save}>Save assessment</Button>
       </Block>
 
       <UnsavedSheet
         open={leaving}
         title="Save your new terms?"
         text={`You changed the terms for ${original.name} but haven’t saved them. If you leave now, the changes will be lost.`}
-        saveLabel="Save to Projects"
+        saveLabel="Save assessment"
         onSave={() => {
           setLeaving(false)
           save()
@@ -338,7 +375,10 @@ export function Adjust() {
       />
 
       <Sheet open={aboutOpen} onClose={() => setAboutOpen(false)} title="About this estimate">
-        <SheetText>A forecast is not a guarantee. Payment limits vary by state; this is not legal approval.</SheetText>
+        <SheetText>
+          A forecast is not a guarantee. It uses weekly totals from a sample forecast as of Nov 30, 2026. Deposit and
+          payment limits vary by state; this is not legal approval.
+        </SheetText>
         <SheetActions>
           <Button onClick={() => setAboutOpen(false)}>Got it</Button>
         </SheetActions>

@@ -225,3 +225,75 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - **Jobs already under way** (Birch, Cedar, Pine, from Relay) cannot be moved back: their costs and payments are
   already happening and are part of the account's forecast, so removing them here would make Home wrong. They have
   no ⋯.
+
+## QA review fixes (Headroom_Product_Design_QA_Report, Dec 11, 2026)
+
+**Correctness (P0)**
+
+- **P0-01 Payments always add up to the contract.** One schedule rule (`scheduleIssue`: whole percents, none
+  negative, exactly 100%, each with a week inside the job) is shared by entry, terms changes, suggestions and
+  saving. A larger deposit is taken from the completion payment, then from the latest other payments; a smaller
+  one goes back to completion. The deposit field is capped at what the other payments hold (`maxDeposit`), with
+  "Enter 0–N% so payments still add up to 100%". Amounts are rounded with the remainder on the largest payment so
+  the total equals the contract to the dollar. The adjust screen shows the full revised schedule ("$96,000 of
+  $96,000"). The reported case (10/80/10, deposit 30%) now gives 30/70/0 = $60,000. Tests cover it, every deposit
+  for every sample job, odd-dollar contracts and suggestions.
+- **P0-02 Jobs outside the forecast are not assessed.** Step 1 blocks dates outside the sample forecast ("The
+  sample forecast covers Nov 30, 2026 to Feb 28, 2027. Choose dates inside it."); the year wheel offers 2026–2027
+  only; the start-date picker on the adjust screen stops where the whole job still fits. Money outside the window
+  is no longer silently dropped: the engine reports it, a result with any of it shows "Outside the sample
+  forecast" with no status, the late-payment test says when a receipt moves past Feb 28, and the store refuses
+  to save a job that breaks either rule. Saved data from earlier versions is reset (storage version 5).
+
+**Comprehension and trust (P1)**
+
+- **One result anatomy for all three states (P1-07, P1-08, P2-18):** a compact heading ("Projected above your
+  reserve", "Projected below your reserve", "Projected cash shortfall", 30px instead of 64px), the lowest
+  projected balance as the figure in every state with "week of" its date, the reserve difference ("$5,800 below
+  your $10,000 reserve · 1 week below reserve"), the cause where relevant, a one-line "If this job's payments
+  arrive 1 week late" result, the chart, and the assumptions: "Sample forecast as of Nov 30, 2026, through Feb 28,
+  2027. Assumes payments arrive on time and costs don't change. Weekly totals can hide a shortfall within a
+  week." When cash is tight, Compare terms leads and Save assessment / Add to forecast follow; when it is fine,
+  the order flips. A risky check can be saved without visiting the terms screen. The adjust screen uses the same
+  figure.
+- **Demo identity (P1-09):** a "Demo · Sample data" chip in the header on every width (it opens the demo menu),
+  and a first-visit sheet inside the phone ("This is a demo on sample data") with Check a new job / Look around
+  first. Home notes "Sample forecast as of Nov 30, 2026: cash, regular costs and active jobs".
+- **Baseline consistency (P1-03):** "Clear projects" keeps the three jobs already under way (they are part of the
+  sample forecast), so the job count and the forecast always agree. The disconnected Home names what a forecast
+  needs (balance, expected customer payments, regular costs).
+- **Late-payment scope (P1-05):** "If this job's payments arrive late: moves this job's deposit and other
+  payments later. Its costs and your other jobs stay as planned." Duplicate status text for screen readers is
+  removed.
+- **Suggestions (P1-06):** "Changes to discuss", "Try a 28% deposit" with what else changes ("$26,880 upfront
+  instead of $9,600; completion 32%"), and a note that these are scenarios to discuss and state rules can't be
+  checked. The Try button's accessible name now matches the visible text (it said "instead of 0%").
+- **Holds (P1-10):** kept and labelled as a demo simulation ("Hold funds in Relay · demo", "Held in Relay
+  (demo)"); the unimplemented "then $X each week" promise is removed; release copy states one amount and one
+  consequence.
+- **Back navigation (P1-11):** steps 2–3 have a back button (previous step, everything kept) and close at the
+  right; each step is named ("Step 2 of 3 · Costs").
+- **Sample values (P1-12):** step 1 says "Sample values to start from. Change any of them."
+- **Active-job scope (P1-13):** "In your forecast. Tags show the whole business, not each job alone."
+  Assessments: "Checked, not in your forecast yet. Each is checked against your active jobs."
+- **Readability (P1-19, P1-20):** the tab bar has a deep teal tint under the glass so white labels stay readable
+  over white cards; prefilled values use #4B5563 (about 7:1) instead of #9CA3AF (2.28:1).
+- **Chart:** the low-point label tries several positions and never sits on the reserve line or its tag.
+
+**Finish (P2)**
+
+- **P2-14:** Cash and Payments are dimmed with a "Soon" mark and announce "not in this demo".
+- **P2-15:** the comparison says "Saved plan vs your terms" for a saved assessment ("As entered" for a new check).
+- **P2-21:** content scrolling up passes under a soft frosted band instead of through the status bar.
+- **Copy (meaning changes only):** Add to forecast, Save assessment, Compare terms, View weekly breakdown,
+  Lowest projected balance, "week of" dates, When you expect to pay, Expected customer payments, "$12,000 left
+  after entered job costs", "$60,000 of $60,000 scheduled". "Reserve" is kept as the single term.
+- **Weekly breakdown:** an opening-cash row, "Week of" column, and what In/Out include, with this job's own in
+  and out totals.
+
+**Not changed, by decision**
+
+- Discarding a new job keeps its second confirmation (P2-17), as requested earlier.
+- No next-step decision summary (P2-16) and no day-level cash sequencing (P1-04); the weekly limit is stated
+  instead.
+- Case-study PDF and research recommendations are outside the demo code.

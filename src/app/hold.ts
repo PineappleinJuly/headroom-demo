@@ -30,8 +30,7 @@ export function holdPlanForJob(job: Job): Hold | null {
   }
 }
 
-/** "Relay sets aside $18,000 for materials due Jan 4, then $6,000 each week for labor." */
+/** "Relay sets aside $18,000 for materials due Jan 4." One amount; no recurring holds are simulated. */
 export function holdSentence(hold: Hold): string {
-  const then = hold.then ? `, then ${money(hold.then.weekly)} each week for ${hold.then.costName}` : ''
-  return `Relay sets aside ${money(hold.amount)} for ${hold.costName} due ${shortDate(hold.date)}${then}.`
+  return `Relay sets aside ${money(hold.amount)} for ${hold.costName} due ${shortDate(hold.date)}.`
 }

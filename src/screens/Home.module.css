@@ -179,3 +179,10 @@
   background: var(--surface);
   font-weight: 600;
 }
+
+.asOf {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}

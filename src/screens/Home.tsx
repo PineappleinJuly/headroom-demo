@@ -11,7 +11,7 @@ import { Chart } from '../components/Chart'
 import { AppHeader } from '../components/Header'
 import { RelayIcon } from '../components/Bits'
 import { Block, Card, Screen } from '../components/Screen'
-import { Sheet } from '../components/Sheet'
+import { Sheet, SheetActions, SheetText } from '../components/Sheet'
 import { TabBar } from '../components/TabBar'
 import { Tag } from '../components/Tag'
 import { ConnectDemoSheet, ConnectFirstSheet, DemoSheet } from '../sheets/AppSheets'
@@ -30,7 +30,10 @@ export function Home() {
   const { state, dispatch, derived } = useStore()
   const nav = useNav()
   const [horizon, setHorizon] = useState<(typeof HORIZONS)[number]>(13)
-  const [sheet, setSheet] = useState<'horizon' | 'demo' | 'connect' | 'connectDemo' | null>(null)
+  // A first visit opens with what this demo is and what is simulated.
+  const [sheet, setSheet] = useState<'horizon' | 'demo' | 'connect' | 'connectDemo' | 'intro' | null>(() =>
+    state.seen.intro ? null : 'intro',
+  )
   const chartBox = useRef<HTMLDivElement>(null)
   const [chartHeight, setChartHeight] = useState(405)
 
@@ -46,6 +49,11 @@ export function Home() {
     if (!state.connected) return setSheet('connect')
     dispatch({ type: 'startFlow' })
     nav.push({ name: 'job' })
+  }
+
+  const closeIntro = () => {
+    setSheet(null)
+    dispatch({ type: 'markSeen', key: 'intro' })
   }
 
   const { home, activeCount, held, availableCash } = derived
@@ -68,8 +76,8 @@ export function Home() {
           <Card gap={12}>
             <h2 className={styles.cardTitle}>Connect your Relay account</h2>
             <p className={styles.para}>
-              See your available cash and a 13-week forecast. Headroom only reads your balance and never moves money
-              without your confirmation.
+              See your available cash and a 13-week forecast. Headroom builds it from your balance, expected customer
+              payments and regular costs. It never moves money without your confirmation.
             </p>
             <div>
               <Button variant="outline" onClick={() => setSheet('connectDemo')}>
@@ -100,7 +108,7 @@ export function Home() {
                   <span className={styles.factValue}>{money(ACCOUNT.reserve)}</span>
                 </span>
                 <span className={styles.fact}>
-                  <span className={styles.factLabel}>Held in Relay</span>
+                  <span className={styles.factLabel}>Held in Relay (demo)</span>
                   <span className={styles.factValue}>{held > 0 ? money(held) : 'None'}</span>
                 </span>
               </div>
@@ -120,7 +128,7 @@ export function Home() {
                   <img src={chevron} alt="" width={11} height={6.5} className={styles.chevron} />
                 </button>
                 <Button variant="secondary" className={styles.pill} onClick={() => nav.reset({ name: 'projects' })}>
-                  Based on {activeCount} active {activeCount === 1 ? 'job' : 'jobs'}
+                  {activeCount} active {activeCount === 1 ? 'job' : 'jobs'} included
                 </Button>
               </div>
               <div ref={chartBox} className={styles.chartBox}>
@@ -132,6 +140,7 @@ export function Home() {
                   label={`Forecast of closing cash for the next ${horizon} weeks. Lowest: ${money(shownLow.closing)} on ${shortDate(shownLow.date)}. Reserve ${money(ACCOUNT.reserve)}.`}
                 />
               </div>
+              <p className={styles.asOf}>Sample forecast as of Nov 30, 2026: cash, regular costs and active jobs.</p>
             </Card>
           </Block>
         </>
@@ -155,6 +164,29 @@ export function Home() {
             </button>
           ))}
         </div>
+      </Sheet>
+      <Sheet open={sheet === 'intro'} onClose={closeIntro} title="This is a demo on sample data">
+        <SheetText>
+          Headroom checks a new renovation job against your whole business’s cash before you agree to it. A concept
+          for Relay’s Open Call.
+        </SheetText>
+        <SheetText>
+          Everything here is sample data: a business with $42,000 in cash, a $10,000 reserve and three jobs under way,
+          forecast for 13 weeks from Nov 30, 2026. Nothing connects to a real account or moves money.
+        </SheetText>
+        <SheetActions>
+          <Button
+            onClick={() => {
+              closeIntro()
+              addJob()
+            }}
+          >
+            Check a new job
+          </Button>
+          <Button variant="sheetSecondary" onClick={closeIntro}>
+            Look around first
+          </Button>
+        </SheetActions>
       </Sheet>
       <DemoSheet open={sheet === 'demo'} onClose={() => setSheet(null)} />
       <ConnectFirstSheet open={sheet === 'connect'} onClose={() => setSheet(null)} />

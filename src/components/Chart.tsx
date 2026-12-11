@@ -163,19 +163,24 @@ export function Chart({ points, reserve, height, variant, without, label }: Prop
   const tagW = tagText.length * 6.3 + 16
   const tagH = 21
 
-  // Low-point label: under the point and to the right, unless it would hit the
-  // reserve line or its tag; then it moves above the point.
+  // Low-point label: try beside/under the point, then under it, then above it, and use the
+  // first spot that keeps clear of the reserve line, its tag and the chart edges.
+  const labelX = labelRight ? lowX + 17 : lowX - 17
+  const labelLeft = labelRight ? labelX : labelX - lowTextWidth
+  const overTag = labelLeft + lowTextWidth >= width - tagW - 4
+  const clear = (baseline: number) => {
+    const top = baseline - 11
+    const bottom = baseline + 3
+    const hitsLine = top <= reserveY + 2 && bottom >= reserveY - 2
+    const hitsTag = overTag && top <= reserveY + tagH / 2 && bottom >= reserveY - tagH / 2
+    return !hitsLine && !hitsTag && top >= 0 && bottom <= height - 20
+  }
+  const candidates = [labelBelow ? lowY + 13 : lowY + 4, lowY + 22, lowY - 12, lowY - 22]
   const lowLabel = {
-    x: labelRight ? lowX + 17 : lowX - 17,
-    y: labelBelow ? lowY + 13 : lowY + 4,
+    x: labelX,
+    y: candidates.find(clear) ?? candidates[0],
     anchor: labelRight ? ('start' as const) : ('end' as const),
   }
-  const labelLeft = labelRight ? lowLabel.x : lowLabel.x - lowTextWidth
-  const hitsReserve =
-    lowLabel.y + 2 >= reserveY - tagH / 2 &&
-    lowLabel.y - 11 <= reserveY + tagH / 2 &&
-    (labelLeft + lowTextWidth >= width - tagW - 4 || Math.abs(lowLabel.y - 4 - reserveY) < 8)
-  if (hitsReserve && lowY - 24 > top - 20) lowLabel.y = lowY - 12
 
   return (
     <div ref={wrapRef} className={styles.wrap} style={{ height }}>

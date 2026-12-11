@@ -54,13 +54,19 @@ export function TabBar({ active, onSelect }: { active: TabId; onSelect: (tab: 'h
           <button
             key={tab.id}
             type="button"
-            className={`${styles.tab} ${tab.id === active ? styles.active : ''}`}
+            className={`${styles.tab} ${tab.id === active ? styles.active : ''} ${tab.built ? '' : styles.unbuilt}`}
             aria-current={tab.id === active ? 'page' : undefined}
+            aria-label={tab.built ? undefined : `${tab.label}, not in this demo`}
             onClick={() => {
               if (tab.built) onSelect(tab.id as 'home' | 'projects')
               else setNotice(true)
             }}
           >
+            {!tab.built && (
+              <span className={styles.soon} aria-hidden="true">
+                Soon
+              </span>
+            )}
             <img src={tab.icon} alt="" width={24} height={24} />
             <span>{tab.label}</span>
           </button>

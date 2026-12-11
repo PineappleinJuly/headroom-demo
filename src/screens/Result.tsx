@@ -1,14 +1,15 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { jobWeekDate, shortDate } from '../engine/dates'
 import { money } from '../engine/format'
-import { shortfallCause, suggestions, type Suggestion } from '../engine/scenarios'
-import { STATUS_LABEL } from '../engine/status'
+import { paymentAmounts, type Job } from '../engine/forecast'
+import { applyTerms, coverageIssue, lateTest, shortfallCause, suggestions, termsOf, type Suggestion } from '../engine/scenarios'
+import type { Status } from '../engine/status'
 import { formToJob } from '../app/jobForm'
 import { useNav, type Scenario } from '../app/navigator'
 import { useScenario } from '../app/scenario'
 import { newId, useStore } from '../app/store'
 import { Button } from '../components/Button'
-import { CardTitle, DetailRow, Details, Figure } from '../components/Bits'
+import { CardTitle, Figure } from '../components/Bits'
 import { Chart, ChartLegend } from '../components/Chart'
 import { TaskHeader } from '../components/Header'
 import { Block, Card, Divider, Screen } from '../components/Screen'
@@ -18,18 +19,44 @@ import { HoldFundsSheet, MarkActiveSheet, ReleaseHoldSheet } from '../sheets/Hol
 import { DiscardJobSheet, UnsavedSheet } from '../sheets/UnsavedSheet'
 import styles from './Result.module.css'
 
+/** One status heading per state; the numbers below carry the detail. */
+const HEADLINE: Record<Status, string> = {
+  ok: 'Projected above your reserve',
+  caution: 'Projected below your reserve',
+  short: 'Projected cash shortfall',
+}
+
+export const ASSUMPTIONS =
+  'Sample forecast as of Nov 30, 2026, through Feb 28, 2027. Assumes payments arrive on time and costs don’t change. Weekly totals can hide a shortfall within a week.'
+
 /** Keep a date like "Dec 21" on one line. */
 const keep = (text: string) => text.replace(/ /g, '\u00a0')
 
-export function suggestionTitle(s: Suggestion, originalStart: string, originalDeposit: number): string {
+export function suggestionTitle(s: Suggestion, originalStart: string): string {
   switch (s.kind) {
     case 'progress':
-      return `Move the progress payment to ${keep(shortDate(jobWeekDate(s.terms.start, s.terms.progressWeek)))} (job week ${s.terms.progressWeek})`
+      return `Try the progress payment in the week of ${keep(shortDate(jobWeekDate(s.terms.start, s.terms.progressWeek)))}`
     case 'deposit':
-      return `Ask for a ${s.terms.deposit}% deposit instead of ${originalDeposit}%`
+      return `Try a ${s.terms.deposit}% deposit`
     case 'start':
-      return `Start ${keep(shortDate(s.terms.start))} instead of ${keep(shortDate(originalStart))}`
+      return `Try starting ${keep(shortDate(s.terms.start))} instead of ${keep(shortDate(originalStart))}`
   }
+}
+
+/** What else changes with a suggestion, so the tradeoff is visible ("$16,800 upfront instead of $9,600 …"). */
+function suggestionDetail(s: Suggestion, job: Job): string {
+  const next = applyTerms(job, s.terms)
+  if (s.kind === 'deposit') {
+    const amounts = paymentAmounts(job.contract, job.payments)
+    const nextAmounts = paymentAmounts(next.contract, next.payments)
+    const i = job.payments.findIndex((p) => p.id === 'deposit')
+    const others = next.payments
+      .map((p, k) => (p.id === 'deposit' || p.percent === job.payments[k].percent ? null : `${p.name.toLowerCase()} ${p.percent}%`))
+      .filter(Boolean)
+    return `${money(nextAmounts[i])} upfront instead of ${money(amounts[i])}${others.length ? `; ${others.join(', ')}` : ''}.`
+  }
+  if (s.kind === 'progress') return `Job week ${s.terms.progressWeek} instead of week ${termsOf(job).progressWeek}.`
+  return 'Costs and payments move with the start.'
 }
 
 /**
@@ -88,44 +115,45 @@ export function Result({ projectId }: { projectId?: string }) {
   }
 
   const weekly = () => nav.push({ name: 'weekly', scenario })
+  const reserve = resolved.business.reserve
+  // A job whose money falls outside the forecast cannot be judged; never show it as fine.
+  const uncovered = !!job && (result.outside.in > 0 || result.outside.out > 0)
+  const late = job && !uncovered ? lateTest(resolved.business, job)[1] : null
+  const cause = job && status !== 'ok' ? shortfallCause(job) : null
+  const risky = status !== 'ok'
 
-  const primary = (() => {
+  // Reviewing terms leads when cash is tight; saving or adding to the forecast leads when it is not.
+  const actions = (() => {
+    const compare = job && (
+      <Button variant={risky ? 'primary' : 'sheetSecondary'} onClick={explore}>
+        Compare terms
+      </Button>
+    )
     if (!saved) {
-      return status === 'short' ? (
-        <Button onClick={explore}>Explore different terms</Button>
-      ) : (
-        <Button onClick={saveToProjects}>Save to Projects</Button>
+      const save = (
+        <Button variant={risky ? 'sheetSecondary' : 'primary'} onClick={saveToProjects}>
+          Save assessment
+        </Button>
       )
+      return risky ? [compare, save] : [save, compare]
     }
-    if (!view) return null
+    if (!view) return []
     if (!view.active) {
-      return status === 'short' ? (
-        <Button onClick={explore}>Explore different terms</Button>
-      ) : (
-        <Button onClick={() => setSheet('markActive')}>Mark as active</Button>
+      const add = (
+        <Button variant={risky ? 'sheetSecondary' : 'primary'} onClick={() => setSheet('markActive')}>
+          Add to forecast
+        </Button>
       )
+      return risky ? [compare, add] : [add, compare]
     }
-    if (view.hold) return <Button onClick={() => setSheet('release')}>Release hold</Button>
-    if (view.holdPlan) return <Button onClick={() => setSheet('hold')}>Hold funds</Button>
-    return null
+    if (view.hold) return [<Button key="release" onClick={() => setSheet('release')}>Release hold</Button>]
+    if (view.holdPlan) return [<Button key="hold" onClick={() => setSheet('hold')}>Hold funds</Button>]
+    return []
   })()
 
-  const headline =
-    status === 'short' ? (
-      <h1 className={styles.headline}>
-        There’s a<span className={styles.line2}>cash gap.</span>
-      </h1>
-    ) : status === 'caution' ? (
-      <h1 className={styles.headline}>It gets tight.</h1>
-    ) : (
-      <h1 className={styles.headline}>
-        You have<span className={styles.line2}>headroom.</span>
-      </h1>
-    )
-
   const resultHeader = (
-    <div className={status === 'short' ? styles.resultHeaderShort : styles.resultHeader}>
-      {headline}
+    <div className={styles.resultHeader}>
+      <h1 className={styles.headline}>{uncovered ? 'Outside the sample forecast' : HEADLINE[status]}</h1>
       <p className={styles.jobLine}>
         {name}
         {lineSuffix}
@@ -139,7 +167,7 @@ export function Result({ projectId }: { projectId?: string }) {
         open={sheet === 'unsaved'}
         title="Save this check?"
         text={`${name} isn’t saved yet. If you close now, this check will be lost.`}
-        saveLabel="Save to Projects"
+        saveLabel="Save assessment"
         discardLabel="Discard"
         onSave={() => {
           setSheet(null)
@@ -190,147 +218,139 @@ export function Result({ projectId }: { projectId?: string }) {
     </>
   )
 
-  if (status === 'short') {
-    const cause = job ? shortfallCause(job) : null
-    return (
-      <Screen background={background} gap={24} label={`${STATUS_LABEL[status]}: ${name}`} tabBar={saved} overlay={tabBar}>
-        <TaskHeader kind={saved ? 'back' : 'close'} onPress={close} />
-        {resultHeader}
-        <Block>
-          <Card>
-            <div className={styles.result}>
-              <div className={styles.statusRow}>
-                <Tag status={status} className={styles.tagIn} />
-                <Button variant="secondary" onClick={weekly}>
-                  Weekly calculations
-                </Button>
-              </div>
-              <div className={styles.headroom}>
-                <Figure value={s.lowest.closing} animate />
-                <p className={styles.caption}>
-                  at the lowest point{'\u00a0·\u00a0'}<strong className="nowrap">{shortDate(s.lowest.date)}</strong>
-                </p>
-              </div>
-            </div>
-            <p className={styles.cause}>
-              {cause ? (
-                <>
-                  <strong>{money(cause.costsBefore)}</strong> of costs go out before your first progress payment
-                  arrives on <strong className="nowrap">{shortDate(cause.date)}</strong>.
-                </>
-              ) : (
-                <>
-                  Costs leave the bank before customer payments arrive. Cash runs out on{' '}
-                  <strong className="nowrap">{shortDate(s.lowest.date)}</strong>.
-                </>
-              )}
-            </p>
-            <Divider />
-            <Details>
-              <DetailRow label="Minimum reserve" value={money(resolved.business.reserve)} />
-              <DetailRow label="Weeks below reserve" value={`${s.weeksBelowReserve} of 13`} />
-              <DetailRow label="Weeks below zero" value={`${s.weeksBelowZero} of 13`} />
-            </Details>
-          </Card>
-        </Block>
+  return (
+    <Screen background={background} gap={16} label={`${HEADLINE[status]}: ${name}`} tabBar={saved} overlay={tabBar}>
+      <TaskHeader kind={saved ? 'back' : 'close'} onPress={close} />
+      {resultHeader}
 
+      {uncovered ? (
         <Block>
           <Card gap={12}>
-            <h2 className={styles.chartTitle}>Whole-business cash</h2>
-            <ChartLegend />
-            <Chart
-              variant="result"
-              points={result.weeks}
-              without={without.weeks.map((w) => w.closing)}
-              reserve={resolved.business.reserve}
-              height={200}
-              label={`Whole-business cash with this job. Lowest ${money(s.lowest.closing)} on ${shortDate(s.lowest.date)}.`}
-            />
-            <p className={styles.footnote}>Estimate only. Assumes on-time receipts and unchanged costs.</p>
+            <p className={styles.cause}>
+              {coverageIssue(job!) ?? 'Part of this job falls outside the sample forecast.'} Its costs and payments
+              can’t be counted, so this check can’t say whether the job fits.
+            </p>
           </Card>
         </Block>
-
-        {job && (
+      ) : (
+        <>
           <Block>
-            <Card>
-              <CardTitle>What would help</CardTitle>
-              {ideas.length === 0 ? (
-                <p className={styles.footnote}>
-                  No single change keeps cash above your reserve. Explore different terms to try a combination.
+            <Card gap={16}>
+              <div className={styles.result}>
+                <div className={styles.statusRow}>
+                  <Tag status={status} className={styles.tagIn} />
+                  <Button variant="secondary" onClick={weekly}>
+                    View weekly breakdown
+                  </Button>
+                </div>
+                <div className={styles.headroom}>
+                  <Figure value={s.lowest.closing} animate />
+                  <p className={styles.caption}>
+                    Lowest projected balance · week of <strong className="nowrap">{shortDate(s.lowest.date)}</strong>
+                  </p>
+                </div>
+                <p className={styles.gap}>
+                  <strong>
+                    {money(Math.abs(s.headroom))} {s.headroom >= 0 ? 'above' : 'below'}
+                  </strong>{' '}
+                  your {money(reserve)} reserve
+                  {s.weeksBelowZero > 0
+                    ? ` · ${s.weeksBelowZero} ${s.weeksBelowZero === 1 ? 'week' : 'weeks'} below $0`
+                    : s.weeksBelowReserve > 0
+                      ? ` · ${s.weeksBelowReserve} ${s.weeksBelowReserve === 1 ? 'week' : 'weeks'} below reserve`
+                      : ''}
                 </p>
-              ) : (
-                ideas.map((idea) => (
-                  <div key={idea.kind} className={styles.suggestion}>
-                    <div className={styles.suggestionText}>
-                      <p className={styles.suggestionTitle}>
-                        {suggestionTitle(idea, job.start, idea.kind === 'deposit' ? (job.payments.find((p) => p.id === 'deposit')?.percent ?? 0) : 0)}
-                      </p>
-                      <p className={styles.suggestionResult}>
-                        Lowest balance becomes {money(idea.result.lowest.closing)} · {STATUS_LABEL[idea.result.status]}
+              </div>
+              {cause && (
+                <p className={styles.cause}>
+                  <strong>{money(cause.costsBefore)}</strong> of job costs go out before the first progress payment,
+                  week of <strong className="nowrap">{shortDate(cause.date)}</strong>.
+                </p>
+              )}
+              {late && (
+                <>
+                  <Divider />
+                  <div className={styles.lateRow}>
+                    <div className={styles.lateText}>
+                      <p className={styles.lateName}>If this job’s payments arrive 1 week late</p>
+                      <p className={styles.lateResult}>
+                        Lowest {money(late.result.lowest.closing)} · week of {shortDate(late.result.lowest.date)}
                       </p>
                     </div>
-                    <Button
-                      variant="secondary"
-                      aria-label={`Try: ${suggestionTitle(idea, job.start, 0)}`}
-                      onClick={() => {
-                        if (saved && projectId) dispatch({ type: 'openSaved', id: projectId })
-                        dispatch({ type: 'setTerms', terms: idea.terms })
-                        nav.push({ name: 'adjust' })
-                      }}
-                    >
-                      Try
-                    </Button>
+                    <Tag status={late.result.status} />
                   </div>
-                ))
+                </>
               )}
             </Card>
           </Block>
-        )}
 
-        <Block>{primary}</Block>
-        {sheets}
-        {unsavedSheet}
-      </Screen>
-    )
-  }
+          <Block>
+            <Card gap={12}>
+              <h2 className={styles.chartTitle}>Whole-business cash</h2>
+              <ChartLegend />
+              <Chart
+                variant="result"
+                points={result.weeks}
+                without={without.weeks.map((w) => w.closing)}
+                reserve={reserve}
+                height={200}
+                label={`Whole-business cash with this job. Lowest ${money(s.lowest.closing)} in the week of ${shortDate(s.lowest.date)}.`}
+              />
+              <p className={styles.footnote}>{ASSUMPTIONS}</p>
+            </Card>
+          </Block>
 
-  return (
-    <Screen background={background} gap={16} label={`${STATUS_LABEL[status]}: ${name}`} tabBar={saved} overlay={tabBar}>
-      <TaskHeader kind={saved ? 'back' : 'close'} onPress={close} />
-      {resultHeader}
-      <Block>
-        <Card>
-          <div className={styles.result}>
-            <div className={styles.statusRow}>
-              <Tag status={status} className={styles.tagIn} />
-              <Button variant="secondary" onClick={weekly}>
-                Weekly calculations
-              </Button>
-            </div>
-            <div className={styles.headroom}>
-              <Figure value={Math.abs(s.headroom)} animate />
-              <p className={styles.caption}>
-                {s.headroom >= 0 ? 'above' : 'below'} your reserve at the lowest point
-              </p>
-            </div>
-          </div>
-          <Divider />
-          <Details>
-            <DetailRow label="Lowest closing balance" value={`${money(s.lowest.closing)} · ${shortDate(s.lowest.date)}`} />
-            <DetailRow label="Minimum reserve" value={money(resolved.business.reserve)} />
-            <DetailRow label="Weeks below reserve" value={`${s.weeksBelowReserve} of 13`} />
-            {status === 'caution' && <DetailRow label="Weeks below zero" value={`${s.weeksBelowZero} of 13`} />}
-          </Details>
-          {job && (
-            <div>
-              <Button variant="secondary" onClick={explore}>
-                Explore different terms
-              </Button>
-            </div>
+          {job && status === 'short' && (
+            <Block>
+              <Card>
+                <CardTitle>Changes to discuss</CardTitle>
+                {ideas.length === 0 ? (
+                  <p className={styles.footnote}>
+                    No single change keeps cash above your reserve. Compare terms to try a combination.
+                  </p>
+                ) : (
+                  ideas.map((idea) => {
+                    const title = suggestionTitle(idea, job.start)
+                    return (
+                      <div key={idea.kind} className={styles.suggestion}>
+                        <div className={styles.suggestionText}>
+                          <p className={styles.suggestionTitle}>{title}</p>
+                          <p className={styles.suggestionResult}>
+                            {suggestionDetail(idea, job)} Lowest becomes {money(idea.result.lowest.closing)}.
+                          </p>
+                        </div>
+                        <Button
+                          variant="secondary"
+                          aria-label={title}
+                          onClick={() => {
+                            if (saved && projectId) dispatch({ type: 'openSaved', id: projectId })
+                            dispatch({ type: 'setTerms', terms: idea.terms })
+                            nav.push({ name: 'adjust' })
+                          }}
+                        >
+                          Try
+                        </Button>
+                      </div>
+                    )
+                  })
+                )}
+                <p className={styles.footnote}>
+                  Scenarios to discuss with your customer, not agreed terms. Deposit and progress-payment rules vary
+                  by state; this check can’t confirm them.
+                </p>
+              </Card>
+            </Block>
           )}
-        </Card>
-      </Block>
-      <Block className={styles.primaryGap}>{primary}</Block>
+        </>
+      )}
+
+      {actions.length > 0 && (
+        <Block className={styles.actions}>
+          {actions.map((a, i) => (
+            <Fragment key={i}>{a}</Fragment>
+          ))}
+        </Block>
+      )}
       {sheets}
       {unsavedSheet}
     </Screen>
