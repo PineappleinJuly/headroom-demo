@@ -5,7 +5,6 @@ import { useNav } from '../app/navigator'
 import { sortProjects, viewProject, type ProjectView } from '../app/projectView'
 import { useStore } from '../app/store'
 import { Button } from '../components/Button'
-import { DetailRow, Details } from '../components/Bits'
 import { AppHeader } from '../components/Header'
 import { Block, Card, Screen } from '../components/Screen'
 import { Sheet, SheetActions, SheetText } from '../components/Sheet'
@@ -20,24 +19,19 @@ type SheetState =
   | { kind: 'markActive'; id: string }
   | { kind: 'release'; id: string }
   | { kind: 'hold'; id: string }
+  | { kind: 'actions'; id: string }
   | { kind: 'demo' }
   | { kind: 'connect' }
   | null
 
 /** 05 · Projects: one list of drafts, saved assessments and active jobs. */
-export function Projects({ openId, savedName }: { openId?: string; savedName?: string }) {
+export function Projects({ savedName }: { openId?: string; savedName?: string }) {
   const { state, dispatch, derived } = useStore()
   const nav = useNav()
   const views = useMemo(
     () => sortProjects(state.projects.map((p) => viewProject(p, derived))),
     [state.projects, derived],
   )
-  // Open the newest assessment by default (or the newest job checked in Headroom).
-  const firstAssessed =
-    views.find((v) => !v.draft && !v.active)?.project.id ??
-    views.find((v) => v.project.kind === 'assessment')?.project.id ??
-    null
-  const [open, setOpen] = useState<string | null>(openId ?? firstAssessed)
   const [sheet, setSheet] = useState<SheetState>(savedName ? { kind: 'saved', name: savedName } : null)
   const [lastSheet, setLastSheet] = useState<SheetState>(sheet)
   const show = (s: SheetState) => {
@@ -94,23 +88,19 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
                   </div>
                   <ul className={styles.list}>
                     {list.map((v) => (
-                      <ProjectRow
+                      <ProjectCard
                         key={v.project.id}
                         view={v}
-                        open={open === v.project.id}
-                        onToggle={() => {
+                        onOpen={() => {
                           if (v.project.kind === 'draft') {
                             dispatch({ type: 'resumeDraft', id: v.project.id })
                             const step = v.project.step
                             nav.push({ name: step === 1 ? 'job' : step === 2 ? 'costs' : 'payments' })
                             return
                           }
-                          setOpen(open === v.project.id ? null : v.project.id)
+                          nav.push({ name: 'result', projectId: v.project.id })
                         }}
-                        onDetails={() => nav.push({ name: 'result', projectId: v.project.id })}
-                        onMarkActive={() => show({ kind: 'markActive', id: v.project.id })}
-                        onRelease={() => show({ kind: 'release', id: v.project.id })}
-                        onHold={() => show({ kind: 'hold', id: v.project.id })}
+                        onActions={() => show({ kind: 'actions', id: v.project.id })}
                       />
                     ))}
                   </ul>
@@ -120,6 +110,26 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
         )}
       </Block>
 
+      <Sheet open={sheet?.kind === 'actions'} onClose={close} title={target?.name ?? ''}>
+        <SheetActions>
+          {target && !target.active ? (
+            <Button onClick={() => show({ kind: 'markActive', id: target.project.id })}>Mark as active</Button>
+          ) : target?.hold ? (
+            <Button onClick={() => show({ kind: 'release', id: target.project.id })}>Release hold</Button>
+          ) : target?.holdPlan ? (
+            <Button onClick={() => show({ kind: 'hold', id: target.project.id })}>Hold funds</Button>
+          ) : null}
+          <Button
+            variant="sheetSecondary"
+            onClick={() => {
+              close()
+              if (target) nav.push({ name: 'result', projectId: target.project.id })
+            }}
+          >
+            View details
+          </Button>
+        </SheetActions>
+      </Sheet>
       <Sheet open={sheet?.kind === 'saved'} onClose={close} title="Saved to Projects">
         <SheetText>
           {lastSheet?.kind === 'saved' ? lastSheet.name : ''} is saved as an assessment. It is not counted in your Home
@@ -139,7 +149,6 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
         onConfirm={(withHold) => {
           if (!target) return
           dispatch({ type: 'markActive', id: target.project.id, hold: withHold ? target.holdPlan : null })
-          setOpen(target.project.id)
           close()
         }}
       />
@@ -169,98 +178,83 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
   )
 }
 
-function ProjectRow({
+/**
+ * One project as a statistic card: name, the contract amount as the headline figure, the status
+ * tag with the low point, then two facts. Every card has the same parts, so they line up. Tapping
+ * the card opens its details; the ⋯ button opens its actions.
+ */
+function ProjectCard({
   view,
-  open,
-  onToggle,
-  onDetails,
-  onMarkActive,
-  onRelease,
-  onHold,
+  onOpen,
+  onActions,
 }: {
   view: ProjectView
-  open: boolean
-  onToggle: () => void
-  onDetails: () => void
-  onMarkActive: () => void
-  onRelease: () => void
-  onHold: () => void
+  onOpen: () => void
+  onActions: () => void
 }) {
   const { project, status, assessment, active, hold } = view
   const s = assessment?.summary
-  const expanded = open && !view.draft
-  // Only the exceptions are tinted; within-reserve rows stay on the white card. The tag carries the words.
+  // Only the exceptions are tinted; within-reserve cards stay white. The tag carries the words.
   const tinted = status === 'caution' || status === 'short'
+  const facts: [string, string][] = !s
+    ? []
+    : [
+        [s.headroom >= 0 ? 'Above your reserve' : 'Below your reserve', money(Math.abs(s.headroom))],
+        active
+          ? ['Held in Relay', hold ? `${money(hold.amount)} · ${shortDate(hold.date)}` : 'None']
+          : s.weeksBelowZero > 0
+            ? ['Weeks below $0', `${s.weeksBelowZero} of 13`]
+            : ['Weeks below reserve', `${s.weeksBelowReserve} of 13`],
+      ]
 
   return (
-    <li
-      className={`${styles.row} ${tinted ? `${styles.tinted} ${styles[`tint_${status}`]}` : ''}`}
-      onClick={(e) => {
-        // Tapping anywhere on the row toggles it, except its action buttons.
-        const button = (e.target as HTMLElement).closest('button')
-        if (button && !button.hasAttribute('data-row-header')) return
-        onToggle()
-      }}
-    >
+    <li className={`${styles.card} ${tinted ? styles[`tint_${status}`] : ''}`}>
       <button
         type="button"
-        data-row-header
-        className={styles.cardHeader}
-        aria-expanded={view.draft ? undefined : expanded}
+        className={styles.cardMain}
+        onClick={onOpen}
+        aria-label={`${view.name}, ${view.draft ? 'draft' : 'view details'}`}
       >
-        <span className={styles.rowText}>
-          <span className={styles.name}>{view.name}</span>
-          <span className={styles.sub}>
-            <strong>{view.draft ? 'Draft' : active ? 'Active' : 'Assessed'}</strong>
-            <span className={styles.subMuted}>
-              {view.draft && project.kind === 'draft'
-                ? ` · Step ${project.step} of 3`
-                : ` · ${money(view.contract ?? 0)} contract`}
-            </span>
-          </span>
+        <span className={styles.name}>{view.name}</span>
+        <span className={styles.amountRow}>
+          <span className={styles.amount}>{view.contract != null ? money(view.contract) : '—'}</span>
+          <span className={styles.amountUnit}>contract</span>
         </span>
-        {status && !view.draft && <Tag status={status} onTint={tinted} />}
+        {view.draft && project.kind === 'draft' ? (
+          <span className={styles.lowRow}>
+            <span className={styles.draftTag}>Draft</span>
+            <span className={styles.lowText}>Step {project.step} of 3 · tap to continue</span>
+          </span>
+        ) : (
+          s &&
+          status && (
+            <span className={styles.lowRow}>
+              <Tag status={status} onTint={tinted} />
+              <span className={styles.lowText}>
+                Lowest {money(s.lowest.closing)} · {shortDate(s.lowest.date)}
+              </span>
+            </span>
+          )
+        )}
+        {facts.length > 0 && (
+          <span className={styles.facts}>
+            {facts.map(([label, value]) => (
+              <span key={label} className={styles.fact}>
+                <span className={styles.factLabel}>{label}</span>
+                <span className={styles.factValue}>{value}</span>
+              </span>
+            ))}
+          </span>
+        )}
       </button>
-
-      {expanded && s && (
-        <div className={styles.expanded}>
-          <Details>
-            <DetailRow
-              label="Lowest closing balance"
-              value={`${money(s.lowest.closing)} · ${shortDate(s.lowest.date)}`}
-            />
-            {active ? (
-              <DetailRow
-                label="Held in Relay"
-                value={hold ? `${money(hold.amount)} · ${shortDate(hold.date)}` : 'None'}
-              />
-            ) : (
-              <DetailRow
-                label={s.headroom >= 0 ? 'Above your reserve' : 'Below your reserve'}
-                value={money(Math.abs(s.headroom))}
-              />
-            )}
-            <DetailRow label="In Home overview" value={active ? 'Yes' : 'Not yet'} />
-          </Details>
-          <div className={styles.actions}>
-            <Button variant={tinted ? 'secondaryWhite' : 'secondary'} onClick={onDetails}>
-              View details
-            </Button>
-            {!active ? (
-              <Button variant="outline" onClick={onMarkActive}>
-                Mark as active
-              </Button>
-            ) : hold ? (
-              <Button variant="outline" onClick={onRelease}>
-                Release hold
-              </Button>
-            ) : view.holdPlan ? (
-              <Button variant="outline" onClick={onHold}>
-                Hold funds
-              </Button>
-            ) : null}
-          </div>
-        </div>
+      {!view.draft && (
+        <button type="button" className={styles.more} onClick={onActions} aria-label={`Actions for ${view.name}`}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="4" cy="9" r="1.6" fill="currentColor" />
+            <circle cx="9" cy="9" r="1.6" fill="currentColor" />
+            <circle cx="14" cy="9" r="1.6" fill="currentColor" />
+          </svg>
+        </button>
       )}
     </li>
   )

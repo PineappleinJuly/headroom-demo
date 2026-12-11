@@ -14,7 +14,7 @@ import { Block, Card, Screen } from '../components/Screen'
 import { Sheet } from '../components/Sheet'
 import { TabBar } from '../components/TabBar'
 import { Tag } from '../components/Tag'
-import { ConnectFirstSheet, DemoSheet } from '../sheets/AppSheets'
+import { ConnectDemoSheet, ConnectFirstSheet, DemoSheet } from '../sheets/AppSheets'
 import styles from './Home.module.css'
 
 const HORIZONS = [4, 8, 13] as const
@@ -24,7 +24,7 @@ export function Home() {
   const { state, dispatch, derived } = useStore()
   const nav = useNav()
   const [horizon, setHorizon] = useState<(typeof HORIZONS)[number]>(13)
-  const [sheet, setSheet] = useState<'horizon' | 'demo' | 'connect' | null>(null)
+  const [sheet, setSheet] = useState<'horizon' | 'demo' | 'connect' | 'connectDemo' | null>(null)
   const chartBox = useRef<HTMLDivElement>(null)
   const [chartHeight, setChartHeight] = useState(405)
 
@@ -66,7 +66,7 @@ export function Home() {
               without your confirmation.
             </p>
             <div>
-              <Button variant="outline" onClick={() => dispatch({ type: 'setConnected', connected: true })}>
+              <Button variant="outline" onClick={() => setSheet('connectDemo')}>
                 Connect Relay account
               </Button>
             </div>
@@ -163,6 +163,7 @@ export function Home() {
       </Sheet>
       <DemoSheet open={sheet === 'demo'} onClose={() => setSheet(null)} />
       <ConnectFirstSheet open={sheet === 'connect'} onClose={() => setSheet(null)} />
+      <ConnectDemoSheet open={sheet === 'connectDemo'} onClose={() => setSheet(null)} />
     </Screen>
   )
 }

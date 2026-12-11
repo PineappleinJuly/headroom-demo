@@ -94,18 +94,75 @@ Both are profitable jobs (22% and 25% margin) whose costs land before their paym
 - **All dates use one date field** that opens a bottom sheet with an iOS-style three-column wheel (month, day,
   year) and "Done". This replaces the day input + month/year dropdowns on step 1 and the start-date field on the
   adjust screen. Impossible dates (Feb 30) cannot be picked; "End date must be after start date" still applies.
-- **Original vs your terms:** two panels side by side, "Original" (grey surface) and "Your terms" (the surface
-  of its own status: green, yellow or red). Each lists only the changed terms (12 Medium label over a 16 Bold
-  value), then a hairline, the lowest balance (26 Titillium) and a full-width status tag (on a tint, the deeper step
-  of its hue). Below: the change in the lowest balance with a trend arrow ("$22,000 higher lowest balance" in green,
-  or "lower" in red), a divider and one centered muted line for the unchanged terms ("Unchanged: Start Dec 7 ·
-  Deposit 10%"). With nothing changed yet, one line invites changing a term.
+- **Original vs your terms:** the two value columns are equal width with an 8px gap; "Your terms" is highlighted
+  by its gray background only (no extra padding), so values in both columns share the same center.
+- Kept as designed: the compact result bar that sticks to the top while scrolling the adjust screen (so the result
+  stays visible while changing terms), and the progress-payment stepper range of week 1 to the job's last week.
+
+## Comparison table spacing (after review)
+
+To give the status tags room inside the "Your terms" column without changing their wording or 12px type:
+label column 60 (was 74; "Progress" is 59 wide), 6px gap between columns, value columns 117 each, and tags
+in this table only use 8px side padding (10 elsewhere). "Within reserve" now has about 8px on each side.
+
+## Sticky result bar and saved details (after review)
+
+- **Compact result bar (04):** shows only while the "Change the terms" card is on screen, i.e. after the result
+  card has scrolled away and before the comparison and late-payment cards, which show the result themselves.
+- **03d · View details:** it is a drill-down inside the Projects tab, so it now has the back arrow (‹) instead of
+  the close X and keeps the tab bar (Projects selected), as in iOS hierarchical navigation. The new-job flow stays
+  a modal task: close X and no tab bar. Opening "Explore different terms" from 03d enters that task (no tab bar).
+
+## Original vs your terms as a change list (after review)
+
+The three-column table became a list: one row per term, "label · original → yours" on one shared grid, so every
+arrow and value lines up. Changed values are bold ink; unchanged ones stay muted. The status row shows both tags
+with an arrow. The gray "Your terms" column is gone, which removes the crowding.
+
+## Background lighting (after review)
+
+Each screen background keeps its base gradient (teal, risk, caution) and adds one lighting model
+(`--bg-teal` etc. in `src/styles/tokens.css`):
+
+- **Key light:** soft daylight from above the top-left corner (white 62%, 640 × 460 ellipse at 8%, −90px).
+- **Fill light:** faint bounce from the right (white-tinted 26%, 360 × 520 ellipse at 112%, 32%).
+- **Occlusion:** light falling off toward the bottom (dark tint 34%, 150% × 46% ellipse at 50%, 108%), so the
+  white cards read as floating above it.
+- **Grain:** barely visible fractal noise in soft-light blend, removing banding and giving the surface a matte,
+  paper-like material.
+
+Risk and caution use the same layers with warm tints. Cards stay flat (no shadow), as in the design system.
+
+## Projects, comparison, unsaved work and warnings (after review)
+
+- **Projects:** one white card per group ("Drafts", "Assessments", "Active jobs"; radius 16, padding 20, 24 apart),
+  titled in 16 Bold like every other card title, with the count at the right (14 Medium, muted). Inside, each
+  project is a statistic card (radius 12, padding 16, 12 apart) with the same parts, so every card has the same
+  height and the tags line up: the name (14 SemiBold), the contract amount as the headline figure (32 Titillium),
+  the status tag with the low point ("Lowest $13,800 · Jan 11"), then two facts on muted rows (above or below the
+  reserve, and weeks below the reserve or below $0; for active jobs, held in Relay). Within-reserve cards are white
+  with a 1px outline; below reserve and short on cash take their status surface (#F9F4DC, #FEE2E2), and a tag on a
+  tint uses a deeper step of the same hue (#C6E9D8, #F0DF8E, #FCC5C5) so its color still carries the status.
+  Tapping a card opens its details; the ⋯ button opens its actions in a bottom sheet (Mark as active, Hold funds or
+  Release hold, and View details). A long list stays vertical; horizontal carousels hide items and make projects
+  hard to find and compare.
+- **Original vs your terms:** two panels side by side. "Original" is grey; "Your terms" is a light vertical
+  gradient of its own status color (75% → 22% of the status surface over white, with a faint rim in the same hue),
+  so the text and the status tag stand out. Each panel lists only the changed terms (12 Medium label over a 16 Bold
+  value), then a hairline, the lowest balance (26 Titillium) and a full-width status tag. Below: the change in the
+  lowest balance with a trend arrow ("$22,000 higher lowest balance" in green, or "lower" in red), a divider and
+  one centered muted line for the unchanged terms ("Unchanged: Start Dec 7 · Deposit 10%"). With nothing changed
+  yet, one line invites changing a term.
 - **Unsaved work:** leaving with unsaved changes asks first, by button or edge swipe:
   Edit costs / Edit payments ("Save your changes?": Save changes / Discard changes), a new check's result X
   ("Save this check?": Save to Projects / Discard), and new terms on a saved assessment ("Save your new terms?":
   Save to Projects / Discard changes). Steps 1–3 keep "Save your progress?". Unfinished new-job work is kept as a
   draft if the page is reloaded.
-- **Mark as active warning:** for a below-reserve or short-on-cash job the sheet shows a tinted warning with the
-  status tag, the lowest balance and date, and the weeks below the reserve or below $0.
-- **Low point:** the halo around the chart's lowest point pulses softly twice when the chart comes into view,
-  then stays still (off with Reduce Motion).
+- **Mark as active warning:** for a below-reserve or short-on-cash job, the sheet shows a tinted panel with the
+  status tag and the facts (lowest balance and date, weeks below the reserve or below $0); no separate headline
+  repeats the tag.
+- **Low point:** after the line draws, the halo around the chart's lowest point pulses three times (scale 0.7 →
+  2.6, opacity 50% → 0, 1.4s each), then stays still (off with Reduce Motion).
+- **Connect Relay account (demo only):** the button opens "Connecting is not part of this demo", which explains
+  that a sample business is used ($42,000 cash, $10,000 reserve, three active jobs), with "Use sample account" and
+  "Not now". "Connect Relay first" (from Add a new job) says the same.

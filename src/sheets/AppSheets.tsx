@@ -40,12 +40,15 @@ export function DemoSheet({ open, onClose }: { open: boolean; onClose: () => voi
   )
 }
 
-/** "Add a new job" without a connected account asks to connect first (01d). */
-export function ConnectFirstSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+const SAMPLE_NOTE =
+  'This demo cannot connect to a real Relay account. It uses a sample business instead: $42,000 in cash, a $10,000 reserve and three active jobs.'
+
+/** "Connect Relay account" on Home: the demo explains it uses sample data instead of a real connection. */
+export function ConnectDemoSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { dispatch } = useStore()
   return (
-    <Sheet open={open} onClose={onClose} title="Connect Relay first">
-      <SheetText>Headroom checks a new job against your current cash, so it needs your Relay account first.</SheetText>
+    <Sheet open={open} onClose={onClose} title="Connecting is not part of this demo">
+      <SheetText>{SAMPLE_NOTE}</SheetText>
       <SheetActions>
         <Button
           onClick={() => {
@@ -53,7 +56,32 @@ export function ConnectFirstSheet({ open, onClose }: { open: boolean; onClose: (
             onClose()
           }}
         >
-          Connect Relay account
+          Use sample account
+        </Button>
+        <Button variant="sheetSecondary" onClick={onClose}>
+          Not now
+        </Button>
+      </SheetActions>
+    </Sheet>
+  )
+}
+
+/** "Add a new job" without a connected account asks to connect first (01d). */
+export function ConnectFirstSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { dispatch } = useStore()
+  return (
+    <Sheet open={open} onClose={onClose} title="Connect Relay first">
+      <SheetText>
+        Headroom checks a new job against your current cash, so it needs your Relay account first. {SAMPLE_NOTE}
+      </SheetText>
+      <SheetActions>
+        <Button
+          onClick={() => {
+            dispatch({ type: 'setConnected', connected: true })
+            onClose()
+          }}
+        >
+          Use sample account
         </Button>
         <Button variant="sheetSecondary" onClick={onClose}>
           Not now

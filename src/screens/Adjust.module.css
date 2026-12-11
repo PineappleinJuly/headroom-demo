@@ -50,8 +50,9 @@
 }
 
 /* Original vs your terms: two side-by-side panels with only the changed terms, then the lowest
-   balance and status. Your terms take the surface of their own status; the change in the lowest
-   balance sits underneath, and unchanged terms collapse into one muted line. */
+   balance and status. Your terms use a light gradient of their own status color, fading toward
+   white at the bottom so the text and the status tag stand out. The change in the lowest balance
+   sits underneath, and unchanged terms collapse into one muted line. */
 .sides {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -71,15 +72,30 @@
 }
 
 .side_ok {
-  background: var(--status-ok-surface);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--status-ok-surface) 75%, #fff) 0%,
+    color-mix(in srgb, var(--status-ok-surface) 22%, #fff) 100%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-ok-strong) 55%, transparent);
 }
 
 .side_caution {
-  background: var(--status-caution-surface);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--status-caution-surface) 75%, #fff) 0%,
+    color-mix(in srgb, var(--status-caution-surface) 22%, #fff) 100%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-caution-strong) 55%, transparent);
 }
 
 .side_short {
-  background: var(--status-short-surface);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--status-short-surface) 75%, #fff) 0%,
+    color-mix(in srgb, var(--status-short-surface) 22%, #fff) 100%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-short-strong) 55%, transparent);
 }
 
 .sideTitle,

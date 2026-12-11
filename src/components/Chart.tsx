@@ -90,7 +90,7 @@ function labelIndexes(n: number): number[] {
 export function Chart({ points, reserve, height, variant, without, label }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(305)
-  // The low point's halo pulses softly twice when the chart comes into view (once per visit).
+  // The low point's halo pulses three times when the chart comes into view (once per visit).
   const [pulse, setPulse] = useState(false)
   useEffect(() => {
     const el = wrapRef.current
