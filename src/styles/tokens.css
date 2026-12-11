@@ -23,6 +23,7 @@
   --status-caution: #b89c14;
   --status-short-surface: #fee2e2;
   /* Deeper step of the same hue, for a tag sitting on a tinted card. */
+  --status-ok-strong: #c6e9d8;
   --status-caution-strong: #f0df8e;
   --status-short-strong: #fcc5c5;
   --error: #b91c1c;

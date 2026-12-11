@@ -233,48 +233,61 @@ export function Adjust() {
                 </p>
               )
             }
+            const column = (side: 'before' | 'after') => {
+              const sum = side === 'before' ? o : s
+              const mine = side === 'after'
+              return (
+                <section
+                  className={`${styles.side} ${mine ? styles[`side_${s.status}`] : ''}`}
+                  aria-label={mine ? 'Your terms' : 'Original'}
+                >
+                  <p className={mine ? styles.sideTitleMine : styles.sideTitle}>{mine ? 'Your terms' : 'Original'}</p>
+                  {changed.map((r) => (
+                    <div key={r.label} className={styles.sideItem}>
+                      <span className={styles.sideLabel}>{r.label}</span>
+                      <span className={styles.sideValue}>{r[side]}</span>
+                    </div>
+                  ))}
+                  <span className={styles.sideRule} />
+                  <div className={styles.sideItem}>
+                    <span className={styles.sideLabel}>Lowest balance</span>
+                    <span className={styles.sideFigure}>{money(sum.lowest.closing)}</span>
+                  </div>
+                  <Tag status={sum.status} onTint={mine} className={styles.sideTag} />
+                </section>
+              )
+            }
             return (
               <>
-                <ul className={styles.changes}>
-                  {changed.map((r) => (
-                    <li key={r.label} className={styles.change} aria-label={`${r.label}: ${r.before} to ${r.after}`}>
-                      <span className={styles.changeLabel}>{r.label}</span>
-                      <span className={styles.before}>{r.before}</span>
-                      <span className={styles.arrow} aria-hidden="true">
-                        →
-                      </span>
-                      <span className={styles.after}>{r.after}</span>
-                    </li>
-                  ))}
-                </ul>
-                {same.length > 0 && (
-                  <p className={styles.unchanged}>
-                    Unchanged: {same.map((r) => `${r.unchanged} ${r.after.toLowerCase()}`).join(', ')}
-                  </p>
-                )}
-                <Divider />
-                <div className={styles.outcome}>
-                  <div className={styles.outcomeRow}>
-                    <span className={styles.changeLabel}>Lowest balance</span>
-                    <span className={styles.outcomeValues}>
-                      <span className={styles.before}>{money(o.lowest.closing)}</span>
-                      <span className={styles.arrow} aria-hidden="true">
-                        →
-                      </span>
-                      <span className={styles.afterStrong}>{money(s.lowest.closing)}</span>
-                    </span>
-                  </div>
-                  <div
-                    className={styles.outcomeTags}
-                    aria-label={`Status: ${STATUS_LABEL[o.status]} to ${STATUS_LABEL[s.status]}`}
-                  >
-                    <Tag status={o.status} />
-                    <span className={styles.arrow} aria-hidden="true">
-                      →
-                    </span>
-                    <Tag status={s.status} />
-                  </div>
+                <div className={styles.sides}>
+                  {column('before')}
+                  {column('after')}
                 </div>
+                <p className={`${styles.delta} ${change > 0 ? styles.up : change < 0 ? styles.down : ''}`}>
+                  {change !== 0 && (
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                      <path
+                        d={change > 0 ? 'M2 11.5 6 7.5l2.5 2.5L14 4.5M10 4.5h4v4' : 'M2 4.5 6 8.5 8.5 6 14 11.5M10 11.5h4v-4'}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  {change === 0
+                    ? 'Same lowest balance'
+                    : `${money(Math.abs(change))} ${change > 0 ? 'higher' : 'lower'} lowest balance`}
+                </p>
+                {same.length > 0 && (
+                  <>
+                    <Divider />
+                    <p className={styles.unchanged}>
+                      Unchanged: {same.map((r) => `${r.label} ${r.after}`).join(' · ')}
+                    </p>
+                  </>
+                )}
               </>
             )
           })()}

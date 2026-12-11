@@ -24,6 +24,10 @@
   background: var(--status-short-surface);
 }
 
+.onTint.ok {
+  background: var(--status-ok-strong);
+}
+
 .onTint.caution {
   background: var(--status-caution-strong);
 }

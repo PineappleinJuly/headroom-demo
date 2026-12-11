@@ -49,62 +49,120 @@
   white-space: nowrap;
 }
 
-/* Original vs your terms: one row per term, "original → yours". Changed values are bold ink,
-   unchanged ones stay muted, so what moved stands out without a highlighted column. */
-/* Original vs your terms: only the terms that changed get a row; the rest collapse into one
-   muted line. The outcome (lowest balance and status) sits below a divider. */
-.changes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Original vs your terms: two side-by-side panels with only the changed terms, then the lowest
+   balance and status. Your terms take the surface of their own status; the change in the lowest
+   balance sits underneath, and unchanged terms collapse into one muted line. */
+.sides {
   display: grid;
-  grid-template-columns: 1fr auto 24px auto;
-  grid-auto-rows: 32px;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 10px 10px;
+  border-radius: var(--r-input);
+  background: var(--surface);
+  text-align: center;
 }
 
-.change {
-  display: contents;
+.side_ok {
+  background: var(--status-ok-surface);
 }
 
-.change > * {
-  white-space: nowrap;
+.side_caution {
+  background: var(--status-caution-surface);
 }
 
-.changeLabel {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--muted);
+.side_short {
+  background: var(--status-short-surface);
 }
 
-.before {
-  justify-self: end;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.after,
-.afterStrong {
-  justify-self: end;
+.sideTitle,
+.sideTitleMine {
   font-size: 14px;
   font-weight: 700;
+  line-height: normal;
+  color: var(--muted);
+}
+
+.sideTitleMine {
+  color: var(--text-strong);
+}
+
+.sideItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.sideLabel {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  color: var(--muted);
+}
+
+.sideValue {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: normal;
   color: var(--text-strong);
   white-space: nowrap;
 }
 
-.arrow {
+.sideRule {
+  align-self: stretch;
+  height: 1px;
+  margin: 0 2px;
+  background: rgba(19, 20, 22, 0.08);
+}
+
+.sideFigure {
+  font-family: var(--font-figure);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+.sideTag {
+  align-self: stretch;
+  justify-content: center;
+  margin-top: auto;
+}
+
+.delta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -4px;
   font-size: 14px;
-  color: var(--prefilled);
-  text-align: center;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--muted);
+}
+
+.up {
+  color: var(--data-line);
+}
+
+.down {
+  color: var(--error);
 }
 
 .unchanged {
-  margin-top: -12px;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.5;
+  text-align: center;
   color: var(--muted);
 }
 
@@ -113,32 +171,6 @@
   font-weight: 500;
   line-height: 1.5;
   color: var(--muted);
-}
-
-.outcome {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.outcomeRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.outcomeValues {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.outcomeTags {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
 }
 
 .lateGroup {
