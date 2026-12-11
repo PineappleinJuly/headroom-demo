@@ -197,13 +197,18 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 
 - **Groups:** translucent panels at white 13% with a faint white rim (38%), radius 24; project cards stay white,
   8 apart.
-- **Collapsed (default):** the whole header is one button: the name (15 SemiBold, one line with ellipsis) with a
-  small down chevron at the right, then the contract amount (20 Titillium Medium, tabular numerals) with "contract"
-  (11, muted) and the risk tag right-aligned. Padding 14, 6 between rows.
-- **Expanded:** only one card opens at a time; tapping its header again closes it. The header does not move (the
-  amount stays 20 so nothing shifts) and the chevron turns up. Below it: "Lowest closing balance  −$6,400 · Dec
-  28", the two cash facts in one soft panel, then "View details ›", "Mark as active" (assessments only) and ⋯
-  (Explore different terms, or Hold funds / Release hold). Drafts keep "Continue ›" with ⋯ for Delete draft.
+- **One surface:** header and expanded content share one white card and one radius; the header has no surface or
+  border of its own.
+- **Collapsed (default):** the whole header is one button (padding 14, 6 between rows): the name (15 SemiBold, one
+  line with ellipsis) with a small chevron at the top right, then the contract amount (16 Medium, #535E56, tabular
+  numerals) with "contract" (11, muted) and the risk tag right-aligned.
+- **Expanded:** one card at a time; tapping its header again closes it. The header does not move; the chevron
+  turns up and ⋯ fades in beside it (its own 40px target, outside the header button). Below a hairline (inset 14):
+  "Lowest closing balance" (12, muted) over the low point as the anchor (28 Titillium SemiBold) with its date (12,
+  muted); the two cash facts in one soft panel; then "View details ›" and, for assessments only, "Mark as active".
+  ⋯ holds Explore different terms, or Hold funds / Release hold. Drafts keep "Continue ›" with ⋯ for Delete draft.
 - **Motion:** height (grid rows 0fr → 1fr, 280ms ease-out) and opacity (240ms) change together; the chevron rotates
-  in 280ms; no spring. With Reduce Motion it changes at once. Closed details are inert (not focusable). Focus rings
-  show only for keyboard focus, inset on the header.
+  in 280ms; no spring. With Reduce Motion it changes at once. Closed details are inert.
+- **Focus rings:** a closing sheet returns focus to the button that opened it, which drew a black ring after a
+  tap. Rings now show only while the keyboard is in use (Tab, arrows, Enter, Space) and hide on the next pointer
+  press, so keyboard users keep a clear indicator.

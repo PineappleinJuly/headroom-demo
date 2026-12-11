@@ -13,6 +13,14 @@ import { App } from './app/App'
 const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands
 if (brands?.some((b) => b.brand === 'Chromium')) document.documentElement.classList.add('refraction')
 
+// Focus rings are for keyboard users: show them after Tab or arrow keys, hide them on the next
+// pointer press. Without this, focus restored by a closing sheet draws a ring after a tap.
+const root = document.documentElement
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') root.dataset.keyboard = ''
+})
+window.addEventListener('pointerdown', () => delete root.dataset.keyboard, true)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

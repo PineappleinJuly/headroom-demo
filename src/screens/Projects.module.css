@@ -58,7 +58,11 @@
 }
 
 /* The header (collapsed card): name and chevron, then amount with the risk tag. Tapping toggles.
-   Its layout is identical open or closed, so nothing jumps. */
+   Its layout is identical open or closed, so nothing moves. It has no surface of its own. */
+.headerWrap {
+  position: relative;
+}
+
 .header {
   display: flex;
   flex-direction: column;
@@ -69,10 +73,12 @@
   padding: 14px;
   text-align: left;
   border-radius: inherit;
+  background: none;
 }
 
 .header:focus-visible {
   outline-offset: -2px;
+  border-radius: var(--r-card);
 }
 
 .nameRow {
@@ -81,10 +87,13 @@
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
+  min-height: 20px;
 }
 
+/* Room on the right for ⋯ when open, so a long name never runs under it. */
 .name {
   min-width: 0;
+  padding-right: 32px;
   font-size: 15px;
   font-weight: 600;
   line-height: 20px;
@@ -110,23 +119,22 @@
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
-  min-height: 26px;
+  min-height: 24px;
 }
 
 .amountText {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .amount {
-  font-family: var(--font-figure);
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--text-strong);
+  color: #535e56;
   white-space: nowrap;
 }
 
@@ -159,33 +167,50 @@
   overflow: hidden;
 }
 
+/* Expanded content: a hairline under the header, then the low point, facts and actions. */
 .details {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 6px 14px 14px;
+  gap: 14px;
+  margin: 0 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--outline);
 }
 
-.lowRow {
+.low {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 2px;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .lowLabel {
-  min-width: 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--muted);
 }
 
+.lowLine {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
 .lowValue {
-  font-size: 14px;
-  font-weight: 700;
+  font-family: var(--font-figure);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.05;
+  margin-left: -0.04em;
   font-variant-numeric: tabular-nums;
   color: var(--text-strong);
+  white-space: nowrap;
+}
+
+.lowDate {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -217,6 +242,20 @@
 
 .more svg {
   position: relative;
+}
+
+/* In the header, ⋯ sits just left of the chevron and fades in while the card is open. */
+.headerMore {
+  position: absolute;
+  top: 4px;
+  right: 30px;
+  margin: 0;
+  transition: opacity 200ms ease;
+}
+
+.moreHidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* On a draft card, ⋯ sits at the top right over the name row. */
@@ -295,12 +334,6 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 32px;
-}
-
-.actionsEnd {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* View details: a text action with a chevron; the 44px target extends past the text. */

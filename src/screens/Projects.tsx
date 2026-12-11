@@ -207,9 +207,10 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
 
 /**
  * One project card, using progressive disclosure. Collapsed (the default), the header shows the
- * name, the contract amount and the risk tag, with a chevron. Tapping the header opens the card
- * in place: the lowest closing balance, the two cash facts in one soft panel, and the actions
- * (View details, Mark as active for assessments, ⋯ for the rest). The header never moves.
+ * name with a chevron, then the contract amount and the risk tag. Tapping the header opens the
+ * card in place, on the same white surface: a hairline, the lowest closing balance as the anchor,
+ * the two cash facts in one soft panel, and View details / Mark as active. ⋯ joins the chevron at
+ * the top right while open. The header never moves.
  */
 function ProjectCard({
   view,
@@ -264,46 +265,51 @@ function ProjectCard({
 
   return (
     <li className={`${styles.card} ${open ? styles.open : ''}`}>
-      <button
-        type="button"
-        className={styles.header}
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-controls={detailsId}
-      >
-        <span className={styles.nameRow}>
-          <span className={styles.name}>{view.name}</span>
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={styles.toggle}>
-            <path
-              d="M2.5 4.5 6 8l3.5-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-        <span className={styles.amountRow}>
-          <span className={styles.amountText}>
-            <span className={styles.amount}>{money(view.contract ?? 0)}</span>
-            <span className={styles.amountUnit}>contract</span>
+      <div className={styles.headerWrap}>
+        <button
+          type="button"
+          className={styles.header}
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={detailsId}
+        >
+          <span className={styles.nameRow}>
+            <span className={styles.name}>{view.name}</span>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className={styles.toggle}>
+              <path
+                d="M2.5 4.5 6 8l3.5-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </span>
-          {status && <Tag status={status} />}
-        </span>
-      </button>
+          <span className={styles.amountRow}>
+            <span className={styles.amountText}>
+              <span className={styles.amount}>{money(view.contract ?? 0)}</span>
+              <span className={styles.amountUnit}>contract</span>
+            </span>
+            {status && <Tag status={status} />}
+          </span>
+        </button>
+        {/* ⋯ appears beside the chevron only while open; its own target, outside the header button. */}
+        <MoreButton name={view.name} onClick={onMore} className={styles.headerMore} hidden={!open} />
+      </div>
 
       {/* Always rendered so height and opacity can transition; inert while closed. */}
       <div id={detailsId} className={styles.reveal} inert={!open}>
         <div className={styles.revealInner}>
           <div className={styles.details}>
             {s && (
-              <p className={styles.lowRow}>
+              <div className={styles.low}>
                 <span className={styles.lowLabel}>Lowest closing balance</span>
-                <span className={styles.lowValue}>
-                  {money(s.lowest.closing)} · {shortDate(s.lowest.date)}
+                <span className={styles.lowLine}>
+                  <span className={styles.lowValue}>{money(s.lowest.closing)}</span>
+                  <span className={styles.lowDate}>{shortDate(s.lowest.date)}</span>
                 </span>
-              </p>
+              </div>
             )}
             {facts.length > 0 && (
               <dl className={styles.facts}>
@@ -320,14 +326,11 @@ function ProjectCard({
                 View details
                 <Chevron />
               </button>
-              <span className={styles.actionsEnd}>
-                {!active && (
-                  <Button variant="outline" className={styles.pill} onClick={onMarkActive}>
-                    Mark as active
-                  </Button>
-                )}
-                <MoreButton name={view.name} onClick={onMore} />
-              </span>
+              {!active && (
+                <Button variant="outline" className={styles.pill} onClick={onMarkActive}>
+                  Mark as active
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -337,13 +340,25 @@ function ProjectCard({
 }
 
 /** ⋯ secondary actions for one project. */
-function MoreButton({ name, onClick, className }: { name: string; onClick: () => void; className?: string }) {
+function MoreButton({
+  name,
+  onClick,
+  className,
+  hidden = false,
+}: {
+  name: string
+  onClick: () => void
+  className?: string
+  hidden?: boolean
+}) {
   return (
     <button
       type="button"
-      className={`${styles.more} ${className ?? ''}`}
+      className={`${styles.more} ${hidden ? styles.moreHidden : ''} ${className ?? ''}`}
       onClick={onClick}
       aria-label={`More actions for ${name}`}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
     >
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
         <circle cx="4" cy="9" r="1.5" fill="currentColor" />
