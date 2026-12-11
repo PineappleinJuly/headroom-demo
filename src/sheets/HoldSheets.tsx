@@ -82,17 +82,24 @@ export function ReleaseHoldSheet({
   onConfirm: () => void
 }) {
   if (!hold) return null
+  const weekly = hold.then ? ` The weekly ${money(hold.then.weekly)} for ${hold.then.costName} stops being set aside too.` : ''
   return (
     <Sheet open={open} onClose={onClose} title={`Release the hold on ${name}?`}>
-      <SheetText>The {money(hold.amount)} held in Relay becomes available to spend again.</SheetText>
-      <RelayPanel title="Held in Relay">
-        Held for {hold.costName} due {shortDate(hold.date)}. The job stays active and in your Home overview. Your
-        available cash on Home rises by {money(hold.amount)}.
-      </RelayPanel>
+      <SheetText>
+        {money(hold.amount)} becomes available to spend. Your available cash on Home rises by {money(hold.amount)}; the
+        job stays active and the forecast does not change.
+      </SheetText>
+      <div className={`${styles.warning} ${styles.caution}`} role="alert">
+        <p className={styles.warningTitle}>The {hold.costName} cost is still due {shortDate(hold.date)}</p>
+        <p className={styles.warningText}>
+          This money was set aside to pay it. If you spend it on something else, you may not have enough when the
+          cost is due.{weekly}
+        </p>
+      </div>
       <SheetActions>
-        <Button onClick={onConfirm}>Release hold</Button>
-        <Button variant="sheetSecondary" onClick={onClose}>
-          Keep hold
+        <Button onClick={onClose}>Keep hold</Button>
+        <Button variant="sheetSecondary" onClick={onConfirm}>
+          Release {money(hold.amount)}
         </Button>
       </SheetActions>
     </Sheet>

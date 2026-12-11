@@ -135,17 +135,19 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 
 ## Projects, comparison, unsaved work and warnings (after review)
 
-- **Projects:** one white card per group ("Drafts", "Assessments", "Active jobs"; radius 16, padding 20, 24 apart),
-  titled in 16 Bold like every other card title, with the count at the right (14 Medium, muted). Inside, each
-  project is a statistic card (radius 12, padding 16, 12 apart) with the same parts, so every card has the same
-  height and the tags line up: the name (14 SemiBold), the contract amount as the headline figure (32 Titillium),
-  the status tag with the low point ("Lowest $13,800 · Jan 11"), then two facts on muted rows (above or below the
-  reserve, and weeks below the reserve or below $0; for active jobs, held in Relay). Within-reserve cards are white
-  with a 1px outline; below reserve and short on cash take their status surface (#F9F4DC, #FEE2E2), and a tag on a
-  tint uses a deeper step of the same hue (#C6E9D8, #F0DF8E, #FCC5C5) so its color still carries the status.
-  Tapping a card opens its details; the ⋯ button opens its actions in a bottom sheet (Mark as active, Hold funds or
-  Release hold, and View details). A long list stays vertical; horizontal carousels hide items and make projects
-  hard to find and compare.
+- **Projects:** each group (Drafts, Assessments, Active jobs) is a frosted panel (white 42%, radius 24, 24 apart)
+  with a 16 Bold title and the count. Inside, every project is a white card (radius 16, padding 16, 8 apart, 16
+  between content groups): the name (16 Bold, one line with ellipsis) over its lifecycle (Assessed or Active, 12
+  muted); the contract amount as the anchor (30 Titillium SemiBold, tabular numerals); the risk tag with the low
+  point ("Lowest $13,800 · Jan 11"); the two cash facts in one soft panel (#F4F6F5, radius 12) split by a hairline,
+  muted labels and right-aligned bold values; then "View details ›" as a text action and, for assessments only,
+  "Mark as active" as an outlined pill. Risk shows only in the tag, never in the card color. ⋯ holds the secondary
+  actions: Explore different terms for assessments, Hold funds or Release hold for active jobs. A long list stays
+  vertical; horizontal carousels hide items and make projects hard to find and compare.
+- **Release hold:** the confirmation states the consequence: the amount becomes available to spend and Home's
+  available cash rises, the forecast does not change, and a yellow warning says the cost it was held for is still
+  due on its date (and that the weekly labor amount stops being set aside). "Keep hold" is the primary button;
+  releasing is the secondary "Release $6,000".
 - **Original vs your terms:** two panels side by side. "Original" is grey; "Your terms" is a light vertical
   gradient of its own status color (75% → 22% of the status surface over white, with a faint rim in the same hue),
   so the text and the status tag stand out. Each panel lists only the changed terms (12 Medium label over a 16 Bold

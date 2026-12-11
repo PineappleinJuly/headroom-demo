@@ -91,7 +91,7 @@ export function Projects({ savedName }: { openId?: string; savedName?: string })
                       <ProjectCard
                         key={v.project.id}
                         view={v}
-                        onOpen={() => {
+                        onDetails={() => {
                           if (v.project.kind === 'draft') {
                             dispatch({ type: 'resumeDraft', id: v.project.id })
                             const step = v.project.step
@@ -100,7 +100,8 @@ export function Projects({ savedName }: { openId?: string; savedName?: string })
                           }
                           nav.push({ name: 'result', projectId: v.project.id })
                         }}
-                        onActions={() => show({ kind: 'actions', id: v.project.id })}
+                        onMarkActive={() => show({ kind: 'markActive', id: v.project.id })}
+                        onMore={() => show({ kind: 'actions', id: v.project.id })}
                       />
                     ))}
                   </ul>
@@ -113,20 +114,22 @@ export function Projects({ savedName }: { openId?: string; savedName?: string })
       <Sheet open={sheet?.kind === 'actions'} onClose={close} title={target?.name ?? ''}>
         <SheetActions>
           {target && !target.active ? (
-            <Button onClick={() => show({ kind: 'markActive', id: target.project.id })}>Mark as active</Button>
+            <Button
+              onClick={() => {
+                close()
+                dispatch({ type: 'openSaved', id: target.project.id })
+                nav.push({ name: 'adjust' })
+              }}
+            >
+              Explore different terms
+            </Button>
           ) : target?.hold ? (
             <Button onClick={() => show({ kind: 'release', id: target.project.id })}>Release hold</Button>
           ) : target?.holdPlan ? (
             <Button onClick={() => show({ kind: 'hold', id: target.project.id })}>Hold funds</Button>
           ) : null}
-          <Button
-            variant="sheetSecondary"
-            onClick={() => {
-              close()
-              if (target) nav.push({ name: 'result', projectId: target.project.id })
-            }}
-          >
-            View details
+          <Button variant="sheetSecondary" onClick={close}>
+            Cancel
           </Button>
         </SheetActions>
       </Sheet>
@@ -179,23 +182,24 @@ export function Projects({ savedName }: { openId?: string; savedName?: string })
 }
 
 /**
- * One project as a statistic card: name, the contract amount as the headline figure, the status
- * tag with the low point, then two facts. Every card has the same parts, so they line up. Tapping
- * the card opens its details; the ⋯ button opens its actions.
+ * One project card: name and lifecycle, the contract amount as the anchor, the risk tag with the
+ * low point, the two cash facts in one soft panel, then the actions. All cards are white; the
+ * risk status lives in the tag. Secondary actions sit behind ⋯.
  */
 function ProjectCard({
   view,
-  onOpen,
-  onActions,
+  onDetails,
+  onMarkActive,
+  onMore,
 }: {
   view: ProjectView
-  onOpen: () => void
-  onActions: () => void
+  onDetails: () => void
+  onMarkActive: () => void
+  onMore: () => void
 }) {
   const { project, status, assessment, active, hold } = view
   const s = assessment?.summary
-  // Only the exceptions are tinted; within-reserve cards stay white. The tag carries the words.
-  const tinted = status === 'caution' || status === 'short'
+  const draft = view.draft && project.kind === 'draft' ? project : null
   const facts: [string, string][] = !s
     ? []
     : [
@@ -208,54 +212,64 @@ function ProjectCard({
       ]
 
   return (
-    <li className={`${styles.card} ${tinted ? styles[`tint_${status}`] : ''}`}>
-      <button
-        type="button"
-        className={styles.cardMain}
-        onClick={onOpen}
-        aria-label={`${view.name}, ${view.draft ? 'draft' : 'view details'}`}
-      >
-        <span className={styles.name}>{view.name}</span>
-        <span className={styles.amountRow}>
-          <span className={styles.amount}>{view.contract != null ? money(view.contract) : '—'}</span>
-          <span className={styles.amountUnit}>contract</span>
-        </span>
-        {view.draft && project.kind === 'draft' ? (
-          <span className={styles.lowRow}>
-            <span className={styles.draftTag}>Draft</span>
-            <span className={styles.lowText}>Step {project.step} of 3 · tap to continue</span>
-          </span>
-        ) : (
-          s &&
-          status && (
-            <span className={styles.lowRow}>
-              <Tag status={status} onTint={tinted} />
+    <li className={styles.card}>
+      <div className={styles.cardHeader}>
+        <div className={styles.titleText}>
+          <h3 className={styles.name}>{view.name}</h3>
+          <p className={styles.lifecycle}>{draft ? `Draft · Step ${draft.step} of 3` : active ? 'Active' : 'Assessed'}</p>
+        </div>
+        {!draft && (
+          <button type="button" className={styles.more} onClick={onMore} aria-label={`More actions for ${view.name}`}>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <circle cx="4" cy="9" r="1.5" fill="currentColor" />
+              <circle cx="9" cy="9" r="1.5" fill="currentColor" />
+              <circle cx="14" cy="9" r="1.5" fill="currentColor" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      {view.contract != null && (
+        <div className={styles.value}>
+          <p className={styles.amountRow}>
+            <span className={styles.amount}>{money(view.contract)}</span>
+            <span className={styles.amountUnit}>contract</span>
+          </p>
+          {s && status && (
+            <p className={styles.riskRow}>
+              <Tag status={status} />
               <span className={styles.lowText}>
                 Lowest {money(s.lowest.closing)} · {shortDate(s.lowest.date)}
               </span>
-            </span>
-          )
-        )}
-        {facts.length > 0 && (
-          <span className={styles.facts}>
-            {facts.map(([label, value]) => (
-              <span key={label} className={styles.fact}>
-                <span className={styles.factLabel}>{label}</span>
-                <span className={styles.factValue}>{value}</span>
-              </span>
-            ))}
-          </span>
-        )}
-      </button>
-      {!view.draft && (
-        <button type="button" className={styles.more} onClick={onActions} aria-label={`Actions for ${view.name}`}>
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <circle cx="4" cy="9" r="1.6" fill="currentColor" />
-            <circle cx="9" cy="9" r="1.6" fill="currentColor" />
-            <circle cx="14" cy="9" r="1.6" fill="currentColor" />
+            </p>
+          )}
+        </div>
+      )}
+
+      {facts.length > 0 && (
+        <dl className={styles.facts}>
+          {facts.map(([label, value]) => (
+            <div key={label} className={styles.fact}>
+              <dt className={styles.factLabel}>{label}</dt>
+              <dd className={styles.factValue}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <div className={styles.actions}>
+        <button type="button" className={styles.link} onClick={onDetails}>
+          {draft ? 'Continue' : 'View details'}
+          <svg width="7" height="12" viewBox="0 0 7 12" aria-hidden="true">
+            <path d="M1 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-      )}
+        {!draft && !active && (
+          <Button variant="outline" className={styles.pill} onClick={onMarkActive}>
+            Mark as active
+          </Button>
+        )}
+      </div>
     </li>
   )
 }
