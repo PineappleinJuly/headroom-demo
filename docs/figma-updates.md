@@ -407,6 +407,6 @@ demo" labels (C11).
 
 ## Draft card: trash icon (after review)
 
-- The draft card's ⋯ is replaced by a trash icon (18px outline, muted #535E56 like ⋯, 44px target, top right),
+- The draft card's ⋯ is replaced by a trash icon (18px outline in the same gray as "Draft · Step 2 of 3", 44px target, top right),
   since delete is a draft's only secondary action. It still opens "Delete this draft?" with Keep draft as the
   primary button. Assessment and active-job cards keep ⋯ (they have other actions).

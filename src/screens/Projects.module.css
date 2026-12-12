@@ -300,6 +300,8 @@
 
 /* On a draft card, ⋯ sits at the top right over the name row. */
 .draftDelete {
+  /* Same gray as "Draft · Step 2 of 3" under the name. */
+  color: var(--muted);
   position: absolute;
   top: 2px;
   right: 2px;
