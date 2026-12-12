@@ -494,7 +494,7 @@ function DeleteButton({ name, onClick }: { name: string; onClick: () => void }) 
           d="M3 4.75h12M7.25 4.75V3.5c0-.41.34-.75.75-.75h2c.41 0 .75.34.75.75v1.25M4.75 4.75l.6 9.1c.05.79.71 1.4 1.5 1.4h4.3c.79 0 1.45-.61 1.5-1.4l.6-9.1M7.5 7.75v4.5M10.5 7.75v4.5"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.4"
+          strokeWidth="1"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
