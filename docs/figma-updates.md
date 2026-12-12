@@ -404,3 +404,9 @@ demo" labels (C11).
   above **Assessments** showing all three statuses: Oak deck build (Within reserve, green), Aspen window
   replacement (Below reserve, yellow) and Willow home addition (Short on cash, red), then Active jobs.
 - The saved-state version is raised, so a browser holding an older saved demo starts over with these samples.
+
+## Draft card: trash icon (after review)
+
+- The draft card's ⋯ is replaced by a trash icon (18px outline, muted #535E56 like ⋯, 44px target, top right),
+  since delete is a draft's only secondary action. It still opens "Delete this draft?" with Keep draft as the
+  primary button. Assessment and active-job cards keep ⋯ (they have other actions).

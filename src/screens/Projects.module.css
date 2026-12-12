@@ -299,10 +299,12 @@
 }
 
 /* On a draft card, ⋯ sits at the top right over the name row. */
-.draftMore {
+.draftDelete {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
   margin: 0;
 }
 

@@ -154,9 +154,13 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
                         onHold={() => show({ kind: 'hold', id: v.project.id })}
                         onRelease={() => show({ kind: 'release', id: v.project.id })}
                         onMore={
-                          // Jobs already under way (from Relay) have no secondary actions here.
-                          v.project.kind === 'preset' ? undefined : () => show({ kind: 'actions', id: v.project.id })
+                          // Jobs already under way (from Relay) have no secondary actions here; a draft's
+                          // only one, delete, has its own button.
+                          v.project.kind === 'preset' || v.draft
+                            ? undefined
+                            : () => show({ kind: 'actions', id: v.project.id })
                         }
+                        onDelete={() => show({ kind: 'deleteDraft', id: v.project.id })}
                       />
                     ))}
                   </ul>
@@ -168,9 +172,7 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
 
       <Sheet open={sheet?.kind === 'actions'} onClose={close} title={target?.name ?? ''}>
         <SheetActions>
-          {target?.draft ? (
-            <Button onClick={() => show({ kind: 'deleteDraft', id: target.project.id })}>Delete draft</Button>
-          ) : target && !target.active ? (
+          {target && !target.active ? (
             <Button
               onClick={() => {
                 close()
@@ -314,6 +316,7 @@ function ProjectCard({
   onHold,
   onRelease,
   onMore,
+  onDelete,
 }: {
   view: ProjectView
   open: boolean
@@ -323,6 +326,8 @@ function ProjectCard({
   onHold: () => void
   onRelease: () => void
   onMore?: () => void
+  /** Drafts: delete, after a confirmation. */
+  onDelete: () => void
 }) {
   const { project, status, assessment, active, hold } = view
   const s = assessment?.summary
@@ -361,7 +366,7 @@ function ProjectCard({
             </span>
           </span>
         </button>
-        {onMore && <MoreButton name={view.name} onClick={onMore} className={styles.draftMore} />}
+        <DeleteButton name={view.name} onClick={onDelete} />
       </li>
     )
   }
@@ -475,6 +480,24 @@ function MoreButton({
         <circle cx="4" cy="9" r="1.5" fill="currentColor" />
         <circle cx="9" cy="9" r="1.5" fill="currentColor" />
         <circle cx="14" cy="9" r="1.5" fill="currentColor" />
+      </svg>
+    </button>
+  )
+}
+
+/** A draft's one secondary action: a quiet trash icon that opens the delete confirmation. */
+function DeleteButton({ name, onClick }: { name: string; onClick: () => void }) {
+  return (
+    <button type="button" className={`${styles.more} ${styles.draftDelete}`} onClick={onClick} aria-label={`Delete ${name}`}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <path
+          d="M3 4.75h12M7.25 4.75V3.5c0-.41.34-.75.75-.75h2c.41 0 .75.34.75.75v1.25M4.75 4.75l.6 9.1c.05.79.71 1.4 1.5 1.4h4.3c.79 0 1.45-.61 1.5-1.4l.6-9.1M7.5 7.75v4.5M10.5 7.75v4.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </button>
   )
