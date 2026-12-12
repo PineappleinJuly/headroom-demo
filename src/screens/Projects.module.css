@@ -24,6 +24,12 @@
   padding: 0 12px;
 }
 
+.groupTitleLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .groupTitle {
   font-size: 16px;
   font-weight: 700;
@@ -35,15 +41,6 @@
   font-size: 14px;
   font-weight: 500;
   line-height: normal;
-  color: var(--text-sub);
-}
-
-.groupNote {
-  margin-top: -6px;
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
   color: var(--text-sub);
 }
 

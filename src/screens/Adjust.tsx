@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { calendarWeek, daysBetween, HORIZON, jobWeekDate, shortDate, WEEK0, weekStart } from '../engine/dates'
 import { money, signedMoney } from '../engine/format'
 import { jobDuration, paymentAmount, paymentAmounts } from '../engine/forecast'
-import { applyTerms, assess, lateTest, maxDeposit, termsOf, type Terms } from '../engine/scenarios'
+import { applyTerms, assess, DEPOSIT_LIMIT, lateTest, maxDeposit, termsOf, type Terms } from '../engine/scenarios'
 import type { Summary } from '../engine/status'
 import { formToJob } from '../app/jobForm'
 import { useLeaveGuard, useNav } from '../app/navigator'
@@ -10,7 +10,7 @@ import { newId, useStore } from '../app/store'
 import { Button } from '../components/Button'
 import { CardTitle, DetailRow, Details, Figure, InfoButton } from '../components/Bits'
 import { DateField } from '../components/DatePicker'
-import { Field, Input, Stepper } from '../components/Field'
+import { Input, Stepper } from '../components/Field'
 import { TaskHeader } from '../components/Header'
 import { Block, Card, Divider, Screen } from '../components/Screen'
 import { Sheet, SheetActions, SheetText } from '../components/Sheet'
@@ -24,6 +24,13 @@ function shiftText(weeks: number): string {
   const n = Math.abs(weeks)
   const amount = n === 1 ? 'one week' : `${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? n} weeks`
   return `The start moves ${amount} ${weeks > 0 ? 'later' : 'earlier'}. Costs follow the same weekly pattern.`
+}
+
+/** Allocation colors: deposit, progress and completion, then a few more for added payments. */
+const PAYMENT_COLORS: Record<string, string> = { deposit: '#A9CBBB', progress: '#548E76', completion: '#164C38' }
+const EXTRA_COLORS = ['#7FAF9A', '#2F6B54', '#C9DDD3']
+function paymentColor(id: string, index: number): string {
+  return PAYMENT_COLORS[id] ?? EXTRA_COLORS[index % EXTRA_COLORS.length]
 }
 
 function lowestText(s: Summary): string {
@@ -96,7 +103,9 @@ export function Adjust() {
   const depositShown = depositText ?? String(terms.deposit)
   const depositNumber = Number(depositShown)
   const depositError =
-    depositShown !== '' && depositNumber > depositMax ? `Enter 0–${depositMax}% so payments still add up to 100%` : undefined
+    depositShown !== '' && depositNumber > depositMax
+      ? `Enter 0–${depositMax}%${depositMax < DEPOSIT_LIMIT ? ' so payments still add up to 100%' : ''}`
+      : undefined
   // The latest start that keeps the whole job inside the sample forecast.
   const lastStart = weekStart(HORIZON - duration + 1)
   const schedule = paymentAmounts(job.contract, job.payments)
@@ -167,13 +176,34 @@ export function Adjust() {
         <div ref={termsRef}>
         <Card>
           <CardTitle>Change the terms</CardTitle>
-          <Field
-            label="Deposit"
-            htmlFor="deposit"
-            error={depositError}
-            hint="Deposit limits vary by state. Check yours before you quote."
-          >
-            <div className={styles.depositRow}>
+
+          {/* Editable terms: one grouped settings panel, label left, control right. */}
+          <div className={styles.terms}>
+            <div className={styles.termRow}>
+              <label className={styles.termLabel} htmlFor="start-date">
+                Start date
+              </label>
+              <DateField
+                id="start-date"
+                inline
+                title="Start date"
+                value={terms.start}
+                min={WEEK0}
+                max={lastStart}
+                onChange={(iso) => {
+                  if (calendarWeek(iso) >= 1) setTerms({ start: iso })
+                }}
+              />
+            </div>
+            <div className={styles.termRow}>
+              <div className={styles.termText}>
+                <label className={styles.termLabel} htmlFor="deposit">
+                  Deposit
+                </label>
+                <span className={depositError ? styles.termError : styles.termSub} id="deposit-sub">
+                  {depositError ?? money(paymentAmount(job.contract, terms.deposit))}
+                </span>
+              </div>
               <Input
                 id="deposit"
                 className={styles.depositInput}
@@ -182,6 +212,7 @@ export function Adjust() {
                 maxLength={3}
                 suffix="%"
                 invalid={!!depositError}
+                aria-describedby="deposit-sub"
                 onChange={(e) => {
                   const text = e.target.value.replace(/[^0-9]/g, '')
                   setDepositText(text)
@@ -190,53 +221,68 @@ export function Adjust() {
                 }}
                 onBlur={() => setDepositText(null)}
               />
-              <span className={styles.equals}>= {money(paymentAmount(job.contract, terms.deposit))}</span>
             </div>
-          </Field>
-          <Field label="Progress payment" hint="Choose when you expect this payment to clear.">
-            <Stepper
-              label="Progress payment week"
-              value={terms.progressWeek}
-              min={1}
-              max={duration}
-              format={(w) => `Job week ${w} · week of ${shortDate(jobWeekDate(terms.start, w))}`}
-              onChange={(w) => setTerms({ progressWeek: w })}
-            />
-          </Field>
-          <div className={styles.schedule} aria-label="Payment schedule with your terms">
-            <p className={styles.scheduleTitle}>Payment schedule with your terms</p>
-            {job.payments.map((p, i) => (
-              <div key={p.id} className={styles.scheduleRow}>
-                <span className={styles.scheduleName}>
-                  {p.name} · {p.percent}%
-                  {p.week != null && <span className={styles.scheduleWhen}> · week of {shortDate(jobWeekDate(terms.start, p.week))}</span>}
-                </span>
-                <span className={styles.scheduleValue}>{money(schedule[i])}</span>
+            <div className={styles.termRow}>
+              <div className={styles.termText}>
+                <span className={styles.termLabel}>Progress payment</span>
+                <span className={styles.termSub}>week of {shortDate(jobWeekDate(terms.start, terms.progressWeek))}</span>
               </div>
-            ))}
-            <div className={`${styles.scheduleRow} ${styles.scheduleTotal}`}>
-              <span className={styles.scheduleName}>Total</span>
-              <span className={styles.scheduleValue}>
-                {money(schedule.reduce((a, b) => a + b, 0))} of {money(job.contract)}
-              </span>
+              <Stepper
+                compact
+                label="Progress payment week"
+                value={terms.progressWeek}
+                min={1}
+                max={duration}
+                format={(w) => `Wk ${w}`}
+                valueLabel={(w) => `Job week ${w}, week of ${shortDate(jobWeekDate(terms.start, w))}`}
+                onChange={(w) => setTerms({ progressWeek: w })}
+              />
             </div>
           </div>
-          <Field
-            label="Start date"
-            htmlFor="start-date"
-            hint={shiftText(Math.round(daysBetween(original.start, terms.start) / 7))}
-          >
-            <DateField
-              id="start-date"
-              title="Start date"
-              value={terms.start}
-              min={WEEK0}
-              max={lastStart}
-              onChange={(iso) => {
-                if (calendarWeek(iso) >= 1) setTerms({ start: iso })
-              }}
-            />
-          </Field>
+
+          {/* Calculated payment schedule: proportional allocation bar and one row per payment. */}
+          <div className={styles.schedule}>
+            <div className={styles.scheduleHead}>
+              <span className={styles.scheduleTitle}>Payment schedule</span>
+              <span className={styles.scheduleTotal}>{money(job.contract)}</span>
+            </div>
+            <div className={styles.allocation} aria-hidden="true">
+              {job.payments.map((p, i) => (
+                <span
+                  key={p.id}
+                  className={styles.segment}
+                  style={{ flexGrow: p.percent, background: paymentColor(p.id, i), marginLeft: p.percent > 0 ? undefined : -3 }}
+                />
+              ))}
+            </div>
+            <ul className={styles.scheduleRows}>
+              {job.payments.map((p, i) => (
+                <li key={p.id} className={styles.scheduleRow}>
+                  <span className={styles.dot} style={{ background: paymentColor(p.id, i) }} aria-hidden="true" />
+                  <span className={styles.scheduleText}>
+                    <span className={styles.scheduleName}>
+                      {p.name} · {p.percent}%
+                    </span>
+                    <span className={styles.scheduleWhen}>
+                      {p.week != null ? `Week of ${shortDate(jobWeekDate(terms.start, p.week))}` : 'No date set'}
+                    </span>
+                  </span>
+                  <span className={styles.scheduleValue}>{money(schedule[i])}</span>
+                </li>
+              ))}
+            </ul>
+            {schedule.reduce((x, y) => x + y, 0) !== job.contract && (
+              <p className={styles.termError}>
+                Payments add up to {money(schedule.reduce((x, y) => x + y, 0))}, not {money(job.contract)}.
+              </p>
+            )}
+          </div>
+
+          <div className={styles.termNotes}>
+            <p>Deposit limits vary by state. Check yours before you quote.</p>
+            <p>Choose when you expect the progress payment to clear.</p>
+            <p>{shiftText(Math.round(daysBetween(original.start, terms.start) / 7))}</p>
+          </div>
         </Card>
         </div>
       </Block>

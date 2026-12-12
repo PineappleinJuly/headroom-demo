@@ -5,7 +5,7 @@ import { useNav } from '../app/navigator'
 import { sortProjects, viewProject, type ProjectView } from '../app/projectView'
 import { useStore } from '../app/store'
 import { Button } from '../components/Button'
-import { RelayPanel } from '../components/Bits'
+import { InfoButton, RelayPanel } from '../components/Bits'
 import { AppHeader } from '../components/Header'
 import { Block, Card, Screen } from '../components/Screen'
 import { Sheet, SheetActions, SheetText } from '../components/Sheet'
@@ -23,6 +23,8 @@ type SheetState =
   | { kind: 'actions'; id: string }
   | { kind: 'deleteDraft'; id: string }
   | { kind: 'deactivate'; id: string }
+  | { kind: 'aboutAssessments' }
+  | { kind: 'aboutActive' }
   | { kind: 'demo' }
   | { kind: 'connect' }
   | null
@@ -90,15 +92,18 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
               .map(([title, list]) => (
                 <section key={title} className={styles.group} aria-label={title}>
                   <div className={styles.groupHeader}>
-                    <h2 className={styles.groupTitle}>{title}</h2>
+                    <span className={styles.groupTitleLine}>
+                      <h2 className={styles.groupTitle}>{title}</h2>
+                      {title !== 'Drafts' && (
+                        <InfoButton
+                          glyph="!"
+                          label={`About ${title.toLowerCase()}`}
+                          onClick={() => show({ kind: title === 'Assessments' ? 'aboutAssessments' : 'aboutActive' })}
+                        />
+                      )}
+                    </span>
                     <span className={styles.groupCount}>{list.length}</span>
                   </div>
-                  {title === 'Assessments' && (
-                    <p className={styles.groupNote}>Checked, not in your forecast yet. Each is checked against your active jobs.</p>
-                  )}
-                  {title === 'Active jobs' && (
-                    <p className={styles.groupNote}>In your forecast. Tags show the whole business, not each job alone.</p>
-                  )}
                   <ul className={styles.list}>
                     {list.map((v) => (
                       <ProjectCard
@@ -196,6 +201,24 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
           >
             Move to assessments
           </Button>
+        </SheetActions>
+      </Sheet>
+      <Sheet open={sheet?.kind === 'aboutAssessments'} onClose={close} title="About assessments">
+        <SheetText>
+          Assessments are checked, not in your forecast yet. Each one is checked against your active jobs, so it updates
+          when you add or remove one.
+        </SheetText>
+        <SheetActions>
+          <Button onClick={close}>Got it</Button>
+        </SheetActions>
+      </Sheet>
+      <Sheet open={sheet?.kind === 'aboutActive'} onClose={close} title="About active jobs">
+        <SheetText>
+          Active jobs are in your forecast. Their tags show the whole business with all active jobs, not each job
+          alone.
+        </SheetText>
+        <SheetActions>
+          <Button onClick={close}>Got it</Button>
         </SheetActions>
       </Sheet>
       <Sheet open={sheet?.kind === 'saved'} onClose={close} title="Saved to Projects">

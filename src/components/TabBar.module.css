@@ -71,9 +71,10 @@
   font-weight: 700;
 }
 
-/* Independent glass capsule. It springs (slight overshoot) to the selected tab and
-   stretches a little while it travels. Concentric with the bar: 28 − 4 = 24. */
+/* Selected tab: a flat translucent capsule (no shadow, no highlight, no depth). It springs
+   to the selected tab and stretches a little while it travels. Concentric with the bar. */
 .indicator {
+  background: rgba(255, 255, 255, 0.2);
   position: absolute !important;
   left: 4px;
   top: 4px;

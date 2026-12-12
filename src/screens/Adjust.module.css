@@ -32,22 +32,8 @@
   color: var(--text-strong);
 }
 
-.depositRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
-.depositInput {
-  width: 120px;
-  flex-shrink: 0;
-}
 
-.equals {
-  font-size: 16px;
-  font-weight: 700;
-  white-space: nowrap;
-}
 
 /* Original vs your terms: two side-by-side panels with only the changed terms, then the lowest
    balance and status. Your terms use a light gradient of their own status color, fading toward
@@ -189,51 +175,12 @@
   color: var(--muted);
 }
 
-/* Payment schedule with the changed terms, so the full redistribution is visible. */
-.schedule {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border-radius: var(--r-input);
-  background: var(--surface);
-}
 
-.scheduleTitle {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-sub);
-}
 
-.scheduleRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-}
 
-.scheduleName {
-  min-width: 0;
-  font-weight: 600;
-  color: var(--text-strong);
-}
 
-.scheduleWhen {
-  font-weight: 500;
-  color: var(--muted);
-}
 
-.scheduleValue {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 
-.scheduleTotal {
-  padding-top: 6px;
-  border-top: 1px solid var(--outline);
-}
 
 .lateScope {
   margin-top: -12px;
@@ -317,4 +264,176 @@
   font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
+}
+
+/* Change the terms: editable terms grouped in one soft panel, label left and control right. */
+.terms {
+  margin-top: -8px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #f3f5f3;
+}
+
+.termRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+}
+
+.termRow + .termRow {
+  border-top: 1px solid rgba(19, 20, 22, 0.07);
+}
+
+.termText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.termLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.termSub {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7a72;
+  font-variant-numeric: tabular-nums;
+}
+
+.termError {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--error);
+}
+
+/* Compact white percent input. */
+.depositInput {
+  width: 76px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--neutral);
+  flex-shrink: 0;
+}
+
+.depositInput input,
+.depositInput span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Calculated schedule: a separate tinted panel. */
+.schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: -8px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #edf3ef;
+}
+
+.scheduleHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scheduleTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.scheduleTotal {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+}
+
+/* Proportional allocation (not progress): segment widths are the payment percents. */
+.allocation {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.segment {
+  flex-basis: 0;
+  min-width: 0;
+  transition: flex-grow 220ms var(--ease-out);
+}
+
+.scheduleRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scheduleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.scheduleText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.scheduleName {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.scheduleWhen {
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7a72;
+}
+
+.scheduleValue {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+/* Supporting guidance, outside both panels. */
+.termNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: -8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--muted);
 }

@@ -256,8 +256,7 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
   week." When cash is tight, Compare terms leads and Save assessment / Add to forecast follow; when it is fine,
   the order flips. A risky check can be saved without visiting the terms screen. The adjust screen uses the same
   figure.
-- **Demo identity (P1-09):** a "Demo · Sample data" chip in the header on every width (it opens the demo menu),
-  and a first-visit sheet inside the phone ("This is a demo on sample data") with Check a new job / Look around
+- **Demo identity (P1-09):** a first-visit sheet inside the phone ("This is a demo on sample data") with Check a new job / Look around
   first. Home notes "Sample forecast as of Nov 30, 2026: cash, regular costs and active jobs".
 - **Baseline consistency (P1-03):** "Clear projects" keeps the three jobs already under way (they are part of the
   sample forecast), so the job count and the forecast always agree. The disconnected Home names what a forecast
@@ -274,8 +273,9 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - **Back navigation (P1-11):** steps 2–3 have a back button (previous step, everything kept) and close at the
   right; each step is named ("Step 2 of 3 · Costs").
 - **Sample values (P1-12):** no note on step 1 (removed after review); the "Demo · Sample data" label covers it.
-- **Active-job scope (P1-13):** "In your forecast. Tags show the whole business, not each job alone."
-  Assessments: "Checked, not in your forecast yet. Each is checked against your active jobs."
+- **Active-job scope (P1-13):** a "!" button by each group title opens "About active jobs" (in your forecast;
+  tags show the whole business, not each job alone) or "About assessments" (checked, not in your forecast yet;
+  each is checked against your active jobs).
 - **Readability (P1-19, P1-20):** the tab bar has a deep teal tint under the glass so white labels stay readable
   over white cards; prefilled values use #4B5563 (about 7:1) instead of #9CA3AF (2.28:1).
 - **Chart:** the low-point label tries several positions and never sits on the reserve line or its tag.
@@ -297,3 +297,19 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - No next-step decision summary (P2-16) and no day-level cash sequencing (P1-04); the weekly limit is stated
   instead.
 - Case-study PDF and research recommendations are outside the demo code.
+
+## Terms panel, flat tab selection, header (after review)
+
+- **Change the terms:** the editable terms sit in one soft panel (#F3F5F3, radius 12, hairline dividers), label on
+  the left and a compact white control on the right: Start date (date and chevron), Deposit (with its amount
+  underneath, or the limit message in red) and a 76px percent input, Progress payment (with its week-of date
+  underneath) and a 36px stepper showing "Wk 3". Below it, a separate "Payment schedule" panel (#EDF3EF) with the
+  contract total, an 8px proportional allocation bar (deposit #A9CBBB, progress #548E76, completion #164C38, 3px
+  gaps, widths are the actual percents and animate in 220ms) and one row per payment: an 8px color dot, "Deposit
+  · 25%" over "Week of Dec 7", and the amount right-aligned. The deposit-limit, progress-timing and start-shift
+  notes sit below both panels. If the schedule ever stops reconciling, the panel says so.
+- **Deposit limit message:** "Enter 0–30%" at the state-limit setting; "… so payments still add up to 100%" only
+  when the other payments are what limit it.
+- **Tab bar:** the selected tab is a flat translucent capsule (white 20%): no highlight, inner shadow, blur or
+  drop shadow. It still slides to the selected tab.
+- **Header:** the "Demo · Sample data" chip is removed; the first-visit sheet and Home's as-of note remain.

@@ -31,3 +31,32 @@
   flex: 1.1 1 0;
   display: flex;
 }
+
+/* Inline variant for a settings row: the value and a chevron, right-aligned, 44px tall target. */
+.inline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--neutral);
+}
+
+.inline::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.inlineValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+.inlineChevron {
+  display: block;
+}

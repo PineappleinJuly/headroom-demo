@@ -20,10 +20,6 @@ export function AppHeader({ onAvatar, onAddJob }: { onAvatar: () => void; onAddJ
       <Glass className={`${styles.glass} ${styles.avatar}`} onClick={onAvatar} aria-label="Profile and demo settings">
         <span>US</span>
       </Glass>
-      {/* Always visible inside the phone: this is a demo on sample data. Opens the demo menu. */}
-      <button type="button" className={styles.demoChip} onClick={onAvatar}>
-        Demo · Sample data
-      </button>
       <Button variant="primarySmall" onClick={onAddJob}>
         Add a new job
       </Button>

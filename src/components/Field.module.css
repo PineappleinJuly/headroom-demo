@@ -249,6 +249,46 @@
   height: 14px;
 }
 
+/* Compact: a white 36px pill with 28px buttons, for a settings row. */
+.stepperCompact {
+  height: 36px;
+  padding: 3px;
+  gap: 4px;
+  border-radius: 10px;
+  background: var(--neutral);
+}
+
+.stepperCompact .stepButton {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.stepperCompact .stepButton::before {
+  inset: -7px -2px;
+}
+
+.stepperCompact .bar {
+  left: 9px;
+  top: 14px;
+  width: 12px;
+}
+
+.stepperCompact .barV {
+  left: 14px;
+  top: 9px;
+  width: 2px;
+  height: 12px;
+}
+
+.stepperCompact .stepValue {
+  min-width: 40px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .stepValue {
   font-size: 16px;
   font-weight: 500;

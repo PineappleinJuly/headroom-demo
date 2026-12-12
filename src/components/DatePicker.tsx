@@ -34,6 +34,7 @@ export function DateField({
   prefilled = false,
   invalid = false,
   describedBy,
+  inline = false,
 }: {
   id?: string
   value: ISODate
@@ -44,6 +45,8 @@ export function DateField({
   prefilled?: boolean
   invalid?: boolean
   describedBy?: string
+  /** A compact value-and-chevron button for a settings row, instead of a full-width field. */
+  inline?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const { year, month, day } = dateParts(value)
@@ -62,14 +65,20 @@ export function DateField({
       <button
         type="button"
         id={id}
-        className={`${styles.box} ${styles.boxStep} ${styles.selectBox} ${invalid ? styles.invalid : ''}`}
+        className={
+          inline
+            ? `${own.inline} ${invalid ? styles.invalid : ''}`
+            : `${styles.box} ${styles.boxStep} ${styles.selectBox} ${invalid ? styles.invalid : ''}`
+        }
         aria-haspopup="dialog"
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         onClick={() => setOpen(true)}
       >
-        <span className={`${styles.select} ${prefilled ? styles.prefilled : ''}`}>{longDate(value)}</span>
-        <img src={chevron} alt="" width={10} height={5} className={styles.chevron} />
+        <span className={inline ? own.inlineValue : `${styles.select} ${prefilled ? styles.prefilled : ''}`}>
+          {longDate(value)}
+        </span>
+        <img src={chevron} alt="" width={10} height={5} className={inline ? own.inlineChevron : styles.chevron} />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={title}>
         <div className={own.wheels}>

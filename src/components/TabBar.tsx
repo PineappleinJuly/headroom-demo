@@ -42,9 +42,8 @@ export function TabBar({ active, onSelect }: { active: TabId; onSelect: (tab: 'h
         </div>
       )}
       <GlassSurface as="nav" className={styles.bar} aria-label="Tabs">
-        <GlassSurface
-          as="span"
-          variant="capsule"
+        {/* Flat selected state: a plain translucent fill, no glass layers, rim or shadow. */}
+        <span
           className={`${styles.indicator} ${moving ? styles.moving : ''}`}
           style={{ transform: `translateX(${shown * 100}%)` }}
           onAnimationEnd={() => setMoving(false)}

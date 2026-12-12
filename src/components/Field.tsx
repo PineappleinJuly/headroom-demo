@@ -236,6 +236,8 @@ export function Stepper({
   onChange,
   format,
   label,
+  compact = false,
+  valueLabel,
 }: {
   value: number
   min: number
@@ -243,9 +245,13 @@ export function Stepper({
   onChange: (value: number) => void
   format: (value: number) => string
   label: string
+  /** Small white stepper for a settings row. */
+  compact?: boolean
+  /** Spoken value when the visible one is abbreviated ("Wk 3"). */
+  valueLabel?: (value: number) => string
 }) {
   return (
-    <div className={styles.stepper} role="group" aria-label={label}>
+    <div className={`${styles.stepper} ${compact ? styles.stepperCompact : ''}`} role="group" aria-label={label}>
       <button
         type="button"
         className={styles.stepButton}
@@ -255,7 +261,7 @@ export function Stepper({
       >
         <span className={styles.bar} />
       </button>
-      <output className={styles.stepValue} aria-live="polite">
+      <output className={styles.stepValue} aria-live="polite" aria-label={valueLabel?.(value)}>
         {format(value)}
       </output>
       <button
