@@ -390,3 +390,10 @@ demo" labels (C11).
 - **Paragraphs (R12):** `text-wrap: pretty`, so a paragraph does not end with one word on its own line.
 - **Step 2 and 3 header (D6):** back on the left and close on the right stays on the web; update the design doc's
   "swipe back" note to match.
+
+## Home note and sample assessments (after review)
+
+- **Home chart note:** "Sample forecast · Nov 30, 2026" is removed. The card has no note unless funds are held:
+  then "The $6,000 held in Relay is still counted in this forecast."
+- **Demo panel:** after "Show empty Projects", the same control reads "Bring back sample assessments" and restores
+  Oak (within reserve), Aspen (below reserve) and Willow (short on cash) without resetting the rest of the demo.

@@ -143,11 +143,10 @@ export function Home() {
                   label={`Forecast of closing cash for the next ${horizon} weeks. Lowest: ${money(shownLow.closing)} on ${shortDate(shownLow.date)}. Reserve ${money(ACCOUNT.reserve)}.`}
                 />
               </div>
-              <p className={styles.asOf}>
-                Sample forecast · Nov 30, 2026
-                {/* A hold lowers available cash above, not the forecast: the money is still in the account. */}
-                {held > 0 && `. The ${money(held)} held in Relay is still counted here.`}
-              </p>
+              {/* A hold lowers available cash above, not the forecast: the money is still in the account. */}
+              {held > 0 && (
+                <p className={styles.asOf}>The {money(held)} held in Relay is still counted in this forecast.</p>
+              )}
             </Card>
           </Block>
         </>

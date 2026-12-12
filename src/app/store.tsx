@@ -52,6 +52,7 @@ export type Action =
   | { type: 'reset' }
   | { type: 'setConnected'; connected: boolean }
   | { type: 'clearProjects' }
+  | { type: 'restoreSamples' }
   | { type: 'startFlow' }
   | { type: 'resumeDraft'; id: string }
   | { type: 'openSaved'; id: string }
@@ -83,6 +84,11 @@ function reducer(state: AppState, action: Action): AppState {
       return initialState()
     case 'setConnected':
       return { ...state, connected: action.connected }
+    case 'restoreSamples': {
+      // Bring back the sample assessments (within reserve, below reserve, short on cash) that are missing.
+      const missing = initialProjects().filter((p) => !state.projects.some((q) => q.id === p.id))
+      return { ...state, projects: [...state.projects, ...missing] }
+    }
     case 'clearProjects':
       // Jobs already under way are part of the sample business and its forecast, so they stay.
       return { ...state, projects: state.projects.filter((p) => p.kind === 'preset'), flow: null }

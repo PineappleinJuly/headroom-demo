@@ -112,6 +112,8 @@ function QrCode() {
 function SidePanel() {
   const { state, dispatch } = useStore()
   const nav = useNav()
+  // The empty-Projects view can be undone without resetting the whole demo.
+  const hasAssessments = state.projects.some((p) => p.kind !== 'preset')
   return (
     <aside className={styles.panel}>
       <div className={styles.brand}>Headroom</div>
@@ -152,11 +154,11 @@ function SidePanel() {
           type="button"
           className={styles.link}
           onClick={() => {
-            dispatch({ type: 'clearProjects' })
+            dispatch({ type: hasAssessments ? 'clearProjects' : 'restoreSamples' })
             nav.reset({ name: 'projects' })
           }}
         >
-          Show empty Projects
+          {hasAssessments ? 'Show empty Projects' : 'Bring back sample assessments'}
         </button>
       </div>
       <p className={styles.note}>
