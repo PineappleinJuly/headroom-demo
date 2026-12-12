@@ -50,15 +50,3 @@
     background: rgba(185, 28, 28, 0.06);
   }
 }
-
-/* Step 1: the prefilled values are examples, said in words rather than by faded text. */
-.sample {
-  margin-bottom: -4px;
-  padding: 8px 12px;
-  border-radius: var(--r-input);
-  background: var(--surface);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--text-sub);
-}

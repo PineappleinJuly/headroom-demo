@@ -273,7 +273,7 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
   consequence.
 - **Back navigation (P1-11):** steps 2–3 have a back button (previous step, everything kept) and close at the
   right; each step is named ("Step 2 of 3 · Costs").
-- **Sample values (P1-12):** step 1 says "Sample values to start from. Change any of them."
+- **Sample values (P1-12):** no note on step 1 (removed after review); the "Demo · Sample data" label covers it.
 - **Active-job scope (P1-13):** "In your forecast. Tags show the whole business, not each job alone."
   Assessments: "Checked, not in your forecast yet. Each is checked against your active jobs."
 - **Readability (P1-19, P1-20):** the tab bar has a deep teal tint under the glass so white labels stay readable

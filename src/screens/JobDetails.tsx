@@ -54,9 +54,6 @@ export function JobDetails() {
       <TaskHeader step={1} onPress={requestClose} />
       <Block>
         <Card gap={16}>
-          {form.confirmed.length < FIELDS.length && (
-            <p className={styles.sample}>Sample values to start from. Change any of them.</p>
-          )}
           <Field label="Job name" htmlFor={ids.name} error={shown('name', 'name')}>
             <Input
               id={ids.name}
