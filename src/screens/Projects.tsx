@@ -333,7 +333,7 @@ function ProjectCard({
     ? []
     : active
       ? [
-          ...(plan ? [[`${capitalize(plan.costName)} due`, `${money(plan.amount)} · ${shortDate(plan.date)}`] as [string, string]] : []),
+          ...(plan ? [[capitalize(plan.costName), `${money(plan.amount)} · ${shortDate(plan.date)}`] as [string, string]] : []),
           ['Held in Relay', hold ? money(hold.amount) : 'None'],
         ]
       : [

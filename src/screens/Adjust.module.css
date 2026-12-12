@@ -250,6 +250,8 @@
 }
 
 .stickyFigure {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: var(--font-figure);
   font-weight: 600;
   font-size: 24px;
@@ -259,11 +261,21 @@
 }
 
 .stickyDate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin-left: auto;
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
+}
+
+/* Narrow phones: the strip keeps the whole date and drops "week of". */
+@media (max-width: 379px) {
+  .stickyWeekOf {
+    display: none;
+  }
 }
 
 /* Change the terms: editable terms grouped in one soft panel, label left and control right. */
@@ -295,6 +307,7 @@
 }
 
 .termLabel {
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 500;
   color: var(--text-strong);

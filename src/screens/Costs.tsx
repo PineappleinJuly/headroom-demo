@@ -16,7 +16,7 @@ import { flashRow } from './flash'
 export function costWhenText(start: ISODate, from: number, to: number, amount: number | null): string {
   if (from === to) return shortDate(jobWeekDate(start, from))
   const weeks = to - from + 1
-  const each = amount != null ? ` · about ${money(splitCost(amount, weeks)[0])} a week` : ''
+  const each = amount != null ? ` · about\u00a0${money(splitCost(amount, weeks)[0])}\u00a0a\u00a0week` : ''
   return `${shortDate(jobWeekDate(start, from))} – ${shortDate(jobWeekDate(start, to))}${each}`
 }
 
@@ -86,7 +86,7 @@ export function Costs() {
               margin == null
                 ? 'Needs more information'
                 : margin >= 0
-                  ? `${money(margin)} left after entered job costs (${percent(contract ? (margin / contract) * 100 : 0)})`
+                  ? `${money(margin)} left after entered job costs\u00a0(${percent(contract ? (margin / contract) * 100 : 0)})`
                   : `Costs are ${money(-margin)} more than the contract`
             }
             value={total == null ? 'N/A' : money(-total)}

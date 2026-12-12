@@ -74,7 +74,7 @@ export function Payments() {
           <Divider />
           <LineItem
             name="Total"
-            detail={`${money(amounts.reduce((a, b) => a + b, 0))} of ${money(contract)} scheduled · ${pct}%`}
+            detail={`${money(amounts.reduce((a, b) => a + b, 0))} of ${money(contract)} scheduled\u00a0·\u00a0${pct}%`}
             value={money(amounts.reduce((s, a) => s + a, 0))}
           />
         </Card>

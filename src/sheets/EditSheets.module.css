@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  container-type: inline-size;
 }
 
 .rowName {
@@ -37,7 +38,7 @@
 }
 
 .week {
-  width: 96px;
+  width: 88px;
   flex-shrink: 0;
 }
 
@@ -59,4 +60,21 @@
 /* 8 more above the primary button on sheets (frame gap is 16). */
 .save {
   padding-top: 8px;
+}
+
+/* Narrow cards (360–390 wide phones): the amount takes its own full-width line so it is never cut
+   off; From and To share the line below. */
+@container (max-width: 288px) {
+  .inputs {
+    flex-wrap: wrap;
+  }
+
+  .inputs > .grow {
+    flex-basis: 100%;
+  }
+
+  .inputs > .week {
+    flex: 1 1 0;
+    width: auto;
+  }
 }

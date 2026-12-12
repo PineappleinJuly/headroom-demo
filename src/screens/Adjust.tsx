@@ -33,8 +33,13 @@ function paymentColor(id: string, index: number): string {
   return PAYMENT_COLORS[id] ?? EXTRA_COLORS[index % EXTRA_COLORS.length]
 }
 
+/** "−$4,000 · week of Dec 21"; the "week of" date never breaks across lines. */
 function lowestText(s: Summary): string {
-  return `${money(s.lowest.closing)} · week of ${shortDate(s.lowest.date)}`
+  return `${money(s.lowest.closing)} · ${nowrap(`week of ${shortDate(s.lowest.date)}`)}`
+}
+
+function nowrap(text: string): string {
+  return text.replace(/ /g, '\u00a0')
 }
 
 /** One row per delay; when every delay gives the same result, a single "up to 2 weeks late" row. */
@@ -151,7 +156,10 @@ export function Adjust() {
           <span className={styles.stickyFigure}>
             {money(s.lowest.closing)}
           </span>
-          <span className={styles.stickyDate}>week of {shortDate(s.lowest.date)}</span>
+          <span className={styles.stickyDate}>
+            <span className={styles.stickyWeekOf}>week of </span>
+            {shortDate(s.lowest.date)}
+          </span>
         </div>
       }
     >
@@ -168,7 +176,10 @@ export function Adjust() {
               <div className={styles.headroom}>
                 <Figure value={s.lowest.closing} />
                 <p className={styles.caption}>
-                  Lowest projected balance · week of <strong className="nowrap">{shortDate(s.lowest.date)}</strong>
+                  Lowest projected balance ·{' '}
+                  <span className="nowrap">
+                    week of <strong>{shortDate(s.lowest.date)}</strong>
+                  </span>
                 </p>
               </div>
             </div>

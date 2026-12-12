@@ -51,9 +51,9 @@ export function WeeklyCalc({ scenario }: { scenario: Scenario }) {
             </thead>
             <tbody>
               <tr className={styles.opening}>
-                <th scope="row">Opening cash · Nov 30</th>
-                <td />
-                <td />
+                <th scope="row" colSpan={3}>
+                  Opening cash · Nov 30
+                </th>
                 <td className={styles.closing}>{money(business.startCash)}</td>
               </tr>
               {result.weeks.map((w) => (

@@ -17,7 +17,14 @@
 .table td:first-child {
   text-align: left;
   padding-left: 8px;
-  width: 30.5%;
+  width: 24%;
+}
+
+/* A clear gap between the number columns, so In and Out never run together. */
+.table th + th,
+.table th + td,
+.table td + td {
+  padding-left: 6px;
 }
 
 .table th:last-child,
@@ -99,4 +106,10 @@
   font-weight: 500;
   line-height: 1.5;
   color: var(--muted);
+}
+
+@media (max-width: 374px) {
+  .table tbody tr {
+    font-size: 11px;
+  }
 }

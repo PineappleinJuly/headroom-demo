@@ -325,7 +325,7 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - **Connect Relay first (A4):** "Use sample account" carries on into step 1 of the new job.
 - **Active jobs (A6):** rows no longer repeat the whole-business low point. The group shows it once under its
   title ("Business low point with these jobs: $20,000 · week of Dec 21"); an open row shows the job's own facts:
-  its next cost ("Tile and fixtures due $6,000 · Dec 14") and what is held in Relay.
+  its next cost (label "Tile and fixtures", value "$6,000 · Dec 14") and what is held in Relay.
 - **No assessments (A7):** the Assessments group stays, with one white card: "No assessments yet. Check a new job
   against your cash before you agree to it." and an outline "Add a new job".
 - **Charts (A8, D4):** 14px after the last week so a low point there keeps its whole marker. When the line goes
@@ -336,3 +336,17 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
   weeks below reserve, 1 below $0".
 - **Late payments (B3):** when on time, 1 and 2 weeks late give the same result, the card shows one row: "Same
   if paid on time or up to 2 weeks late".
+
+## QA checklist v2, batch 2: small screens (Dec 11, 2026)
+
+- **Adjust sticky strip:** the figure never breaks ("−$4,000" stays on one line). Below 380px wide the date shows
+  without "week of" ("Dec 21").
+- **Edit costs:** From and To pickers are 88px. In a narrow card (360–375 wide phones) the amount takes its own
+  full-width line and From / To share the line below, so the amount is never cut off.
+- **Weekly breakdown:** 6px between number columns; the date column is 24% and "Opening cash · Nov 30" spans
+  the first three columns. Below 375px the rows are 11px.
+- **Line breaks:** "week of Dec 21" stays together everywhere (result caption, late row, Adjust hero and late
+  card, Projects note); "about $6,000 a week", "scheduled · 100%" and "job costs (20%)" keep their tails.
+  The result card puts the week counts on their own line ("2 of 13 weeks below reserve, 1 below $0").
+- **Home cash card:** "Available business cash" stays on one line; on 360-wide phones the account moves under it.
+- **Adjust terms:** "Progress payment" stays on one line.

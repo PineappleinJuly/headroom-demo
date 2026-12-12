@@ -247,7 +247,10 @@ export function Result({ projectId }: { projectId?: string }) {
                 <div className={styles.headroom}>
                   <Figure value={s.lowest.closing} animate />
                   <p className={styles.caption}>
-                    Lowest projected balance · week of <strong className="nowrap">{shortDate(s.lowest.date)}</strong>
+                    Lowest projected balance ·{' '}
+                  <span className="nowrap">
+                    week of <strong>{shortDate(s.lowest.date)}</strong>
+                  </span>
                   </p>
                 </div>
                 <p className={styles.gap}>
@@ -278,8 +281,8 @@ export function Result({ projectId }: { projectId?: string }) {
                     <div className={styles.lateText}>
                       <p className={styles.lateName}>If paid 1 week late</p>
                       <p className={styles.lateResult}>
-                        Lowest {money(late.result.lowest.closing)} · week of{' '}
-                        <span className="nowrap">{shortDate(late.result.lowest.date)}</span>
+                        Lowest {money(late.result.lowest.closing)} ·{' '}
+                        <span className="nowrap">week of {shortDate(late.result.lowest.date)}</span>
                       </p>
                     </div>
                     <Tag status={late.result.status} />
