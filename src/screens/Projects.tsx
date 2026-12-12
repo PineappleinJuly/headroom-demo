@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { shortDate } from '../engine/dates'
 import { money } from '../engine/format'
 import { useNav } from '../app/navigator'
@@ -43,6 +43,10 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
   const toggle = (id: string) => setExpanded((prev) => (prev === id ? null : id))
   const [sheet, setSheet] = useState<SheetState>(savedName ? { kind: 'saved', name: savedName } : null)
   const [lastSheet, setLastSheet] = useState<SheetState>(sheet)
+  // "Saved to Projects" shows once: drop it from the route so coming back from details doesn't repeat it.
+  useEffect(() => {
+    if (savedName) nav.replace({ name: 'projects', openId }, { animate: false })
+  }, [savedName, openId, nav])
   const show = (s: SheetState) => {
     setSheet(s)
     if (s) setLastSheet(s)
@@ -50,10 +54,13 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
   const close = () => setSheet(null)
   const byId = (id: string) => views.find((v) => v.project.id === id)
 
-  const addJob = () => {
-    if (!state.connected) return show({ kind: 'connect' })
+  const startJob = () => {
     dispatch({ type: 'startFlow' })
     nav.push({ name: 'job' })
+  }
+  const addJob = () => {
+    if (!state.connected) return show({ kind: 'connect' })
+    startJob()
   }
 
   const target = lastSheet && 'id' in lastSheet ? byId(lastSheet.id) : undefined
@@ -88,7 +95,8 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
                 ['Active jobs', views.filter((v) => v.active)],
               ] as const
             )
-              .filter(([, list]) => list.length > 0)
+              // Assessments stays as an empty group (with a way to start one) when there are none.
+              .filter(([title, list]) => list.length > 0 || (title === 'Assessments' && !views.some((v) => v.draft)))
               .map(([title, list]) => (
                 <section key={title} className={styles.group} aria-label={title}>
                   <div className={styles.groupHeader}>
@@ -104,6 +112,25 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
                     </span>
                     <span className={styles.groupCount}>{list.length}</span>
                   </div>
+                  {title === 'Active jobs' && (
+                    <p className={styles.groupNote}>
+                      Business low point with these jobs:{' '}
+                      <strong className="nowrap">{money(derived.home.summary.lowest.closing)}</strong> ·{' '}
+                      <span className="nowrap">week of {shortDate(derived.home.summary.lowest.date)}</span>
+                    </p>
+                  )}
+                  {list.length === 0 && (
+                    <div className={styles.emptyCard}>
+                      <p className={styles.emptyText}>
+                        No assessments yet. Check a new job against your cash before you agree to it.
+                      </p>
+                      <div>
+                        <Button variant="outline" onClick={addJob}>
+                          Add a new job
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                   <ul className={styles.list}>
                     {list.map((v) => (
                       <ProjectCard
@@ -264,7 +291,7 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
         }}
       />
       <DemoSheet open={sheet?.kind === 'demo'} onClose={close} />
-      <ConnectFirstSheet open={sheet?.kind === 'connect'} onClose={close} />
+      <ConnectFirstSheet open={sheet?.kind === 'connect'} onClose={close} onConnected={startJob} />
     </Screen>
   )
 }
@@ -299,16 +326,22 @@ function ProjectCard({
   const s = assessment?.summary
   const draft = view.draft && project.kind === 'draft' ? project : null
   const detailsId = `project-${project.id}-details`
+  // An active job's own facts: what is held for it and its next cost. Its cash result is the whole
+  // business, shown once above the group, so it is not repeated on each row.
+  const plan = hold ?? view.holdPlan
   const facts: [string, string][] = !s
     ? []
-    : [
-        [s.headroom >= 0 ? 'Above your reserve' : 'Below your reserve', money(Math.abs(s.headroom))],
-        active
-          ? ['Held in Relay', hold ? `${money(hold.amount)} · ${shortDate(hold.date)}` : 'None']
-          : s.weeksBelowZero > 0
+    : active
+      ? [
+          ...(plan ? [[`${capitalize(plan.costName)} due`, `${money(plan.amount)} · ${shortDate(plan.date)}`] as [string, string]] : []),
+          ['Held in Relay', hold ? money(hold.amount) : 'None'],
+        ]
+      : [
+          [s.headroom >= 0 ? 'Above your reserve' : 'Below your reserve', money(Math.abs(s.headroom))],
+          s.weeksBelowZero > 0
             ? ['Weeks below $0', `${s.weeksBelowZero} of 13`]
             : ['Weeks below reserve', `${s.weeksBelowReserve} of 13`],
-      ]
+        ]
 
   if (draft) {
     // A draft has no result yet: tapping it continues where it was left.
@@ -370,7 +403,7 @@ function ProjectCard({
       <div id={detailsId} className={styles.reveal} inert={!open}>
         <div className={styles.revealInner}>
           <div className={styles.details}>
-            {s && (
+            {s && !active && (
               <div className={styles.low}>
                 <span className={styles.lowLabel}>Lowest projected balance</span>
                 <span className={styles.lowLine}>
@@ -451,4 +484,8 @@ function Chevron() {
       <path d="M1 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }

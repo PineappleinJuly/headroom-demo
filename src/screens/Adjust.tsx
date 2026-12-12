@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { calendarWeek, daysBetween, HORIZON, jobWeekDate, shortDate, WEEK0, weekStart } from '../engine/dates'
 import { money, signedMoney } from '../engine/format'
 import { jobDuration, paymentAmount, paymentAmounts } from '../engine/forecast'
-import { applyTerms, assess, DEPOSIT_LIMIT, lateTest, maxDeposit, termsOf, type Terms } from '../engine/scenarios'
+import { applyTerms, assess, DEPOSIT_LIMIT, lateTest, maxDeposit, termsOf, type LateCase, type Terms } from '../engine/scenarios'
 import type { Summary } from '../engine/status'
 import { formToJob } from '../app/jobForm'
 import { useLeaveGuard, useNav } from '../app/navigator'
@@ -37,13 +37,28 @@ function lowestText(s: Summary): string {
   return `${money(s.lowest.closing)} · week of ${shortDate(s.lowest.date)}`
 }
 
+/** One row per delay; when every delay gives the same result, a single "up to 2 weeks late" row. */
+function lateRows(cases: LateCase[]): (LateCase & { name: string })[] {
+  const key = (c: LateCase) => `${c.result.status}|${c.result.lowest.closing}|${c.result.lowest.date}|${c.pastWindow}`
+  const last = cases[cases.length - 1]
+  if (cases.length > 1 && cases.every((c) => key(c) === key(cases[0])))
+    return [{ ...last, name: `Same if paid on time or up to ${last.lateWeeks} weeks late` }]
+  return cases.map((c) => ({
+    ...c,
+    name: c.lateWeeks === 0 ? 'On time' : c.lateWeeks === 1 ? '1 week late' : `${c.lateWeeks} weeks late`,
+  }))
+}
+
 /** 04 · Adjust and test: change the deposit, progress week or start date, compare, and test late payments. */
 export function Adjust() {
   const { state, dispatch, derived } = useStore()
   const nav = useNav()
   const flow = state.flow
-  const [aboutOpen, setAboutOpen] = useState(() => !state.seen.aboutEstimate)
+  const [aboutOpen, setAboutOpen] = useState(false)
   const [depositText, setDepositText] = useState<string | null>(null)
+  // The deposit when editing began: an out-of-range entry shows the result for this value, not
+  // for whatever partial number was typed on the way (e.g. the 3 in 35).
+  const depositStart = useRef<number | null>(null)
   const [compact, setCompact] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -61,10 +76,6 @@ export function Adjust() {
     setLeaving(true)
     return false
   })
-
-  useEffect(() => {
-    if (!state.seen.aboutEstimate) dispatch({ type: 'markSeen', key: 'aboutEstimate' })
-  }, [state.seen.aboutEstimate, dispatch])
 
   // The compact result bar shows only while the terms are being changed: after the result
   // card has scrolled away, and until the terms card leaves the screen (the comparison and
@@ -114,6 +125,13 @@ export function Adjust() {
 
 
   const save = () => {
+    // An out-of-range deposit is not saved: back to the field with its message.
+    if (depositError) {
+      const input = document.getElementById('deposit')
+      input?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      input?.focus({ preventScroll: true })
+      return
+    }
     const existing = flow.projectId ? state.projects.find((p) => p.id === flow.projectId) : undefined
     const id = existing?.kind === 'assessment' ? existing.id : newId()
     // A resumed draft becomes this assessment.
@@ -213,13 +231,25 @@ export function Adjust() {
                 suffix="%"
                 invalid={!!depositError}
                 aria-describedby="deposit-sub"
+                onFocus={() => {
+                  if (depositText == null) depositStart.current = terms.deposit
+                }}
                 onChange={(e) => {
                   const text = e.target.value.replace(/[^0-9]/g, '')
                   setDepositText(text)
-                  const n = Number(text || 0)
-                  if (n <= depositMax) setTerms({ deposit: n })
+                  const start = depositStart.current ?? terms.deposit
+                  const n = Number(text)
+                  // Empty while typing, or out of range: keep the deposit from before this edit.
+                  const next = text !== '' && n <= depositMax ? n : start
+                  if (next !== terms.deposit) setTerms({ deposit: next })
                 }}
-                onBlur={() => setDepositText(null)}
+                onBlur={() => {
+                  // An out-of-range entry stays visible with its message until it is fixed.
+                  if (depositText == null || depositText === '' || Number(depositText) <= depositMax) {
+                    setDepositText(null)
+                    depositStart.current = null
+                  }
+                }}
               />
             </div>
             <div className={styles.termRow}>
@@ -379,14 +409,12 @@ export function Adjust() {
           <p className={styles.lateScope}>
             Moves this job’s deposit and other payments later. Its costs and your other jobs stay as planned.
           </p>
-          {late.map((c, i) => (
+          {lateRows(late).map((c, i) => (
             <div key={c.lateWeeks} className={styles.lateGroup}>
               {i > 0 && <Divider />}
               <div className={styles.lateRow}>
                 <div className={styles.lateText}>
-                  <p className={styles.lateName}>
-                    {c.lateWeeks === 0 ? 'On time' : c.lateWeeks === 1 ? '1 week late' : `${c.lateWeeks} weeks late`}
-                  </p>
+                  <p className={styles.lateName}>{c.name}</p>
                   <p className={styles.lateResult}>
                     Lowest {lowestText(c.result)}
                     {c.pastWindow > 0 && ` · ${money(c.pastWindow)} moves past Feb 28, outside this forecast`}

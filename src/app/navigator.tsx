@@ -34,8 +34,8 @@ interface NavValue {
   setGuard: (guard: (() => boolean) | null) => void
   /** Go to a tab root, optionally with params, clearing the stack. */
   reset: (route: Route) => void
-  /** Replace the top screen. */
-  replace: (route: Route) => void
+  /** Replace the top screen. `animate: false` only updates its params, e.g. to drop a one-time message. */
+  replace: (route: Route, opts?: { animate?: boolean }) => void
 }
 
 const NavContext = createContext<NavValue | null>(null)
@@ -64,8 +64,8 @@ export function NavProvider({ children }: { children: ReactNode }) {
     setMotion('none')
     setStack([route])
   }, [])
-  const replace = useCallback((route: Route) => {
-    setMotion('push')
+  const replace = useCallback((route: Route, opts?: { animate?: boolean }) => {
+    if (opts?.animate !== false) setMotion('push')
     setStack((s) => [...s.slice(0, -1), route])
   }, [])
 

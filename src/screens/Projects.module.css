@@ -37,6 +37,30 @@
   color: var(--text-strong);
 }
 
+.groupNote {
+  margin-top: -4px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+
+.groupNote strong {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+/* No assessments: one white card saying so, with the way to start one. */
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: var(--neutral);
+}
+
 .groupCount {
   font-size: 14px;
   font-weight: 500;

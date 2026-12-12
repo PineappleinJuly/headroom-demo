@@ -312,3 +312,27 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - **Tab bar:** the selected tab is a flat translucent capsule (white 20%): no highlight, inner shadow, blur or
   drop shadow. It still slides to the selected tab.
 - **Header:** the "Demo · Sample data" chip is removed; the first-visit sheet and Home's as-of note remain.
+
+## QA checklist v2, batch 1: behaviour (Dec 11, 2026)
+
+- **Deposit input (A1):** an out-of-range entry (e.g. 35) stays in the field with "Enter 0–30%", and the result
+  keeps showing the deposit from before the edit, not the partial number typed on the way (the 3 in 35). Save
+  assessment does not save it; it returns to the field.
+- **Info sheets (A3):** "About this estimate" no longer opens by itself on Adjust; it opens from its ⓘ only.
+  "Payment rules" on step 3 is removed with its ⓘ (the state-limit note stays on Adjust and in About), so the
+  step 3 title fits on one line.
+- **Saved to Projects (A2):** shows once, not again when coming back from View details.
+- **Connect Relay first (A4):** "Use sample account" carries on into step 1 of the new job.
+- **Active jobs (A6):** rows no longer repeat the whole-business low point. The group shows it once under its
+  title ("Business low point with these jobs: $20,000 · week of Dec 21"); an open row shows the job's own facts:
+  its next cost ("Tile and fixtures due $6,000 · Dec 14") and what is held in Relay.
+- **No assessments (A7):** the Assessments group stays, with one white card: "No assessments yet. Check a new job
+  against your cash before you agree to it." and an outline "Add a new job".
+- **Charts (A8, D4):** 14px after the last week so a low point there keeps its whole marker. When the line goes
+  below $0, the axis adds a "−$20k" gridline.
+- **Held funds on Home (B1):** the chart note reads "Sample forecast · Nov 30, 2026", and with a hold adds "The
+  $6,000 held in Relay is still counted here."
+- **Result card (B2):** under "$14,000 below your $10,000 reserve", a second line gives both counts: "2 of 13
+  weeks below reserve, 1 below $0".
+- **Late payments (B3):** when on time, 1 and 2 weeks late give the same result, the card shows one row: "Same
+  if paid on time or up to 2 weeks late".

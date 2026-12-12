@@ -66,8 +66,19 @@ export function ConnectDemoSheet({ open, onClose }: { open: boolean; onClose: ()
   )
 }
 
-/** "Add a new job" without a connected account asks to connect first (01d). */
-export function ConnectFirstSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/**
+ * "Add a new job" without a connected account asks to connect first (01d). Using the sample
+ * account carries on into the new job (onConnected).
+ */
+export function ConnectFirstSheet({
+  open,
+  onClose,
+  onConnected,
+}: {
+  open: boolean
+  onClose: () => void
+  onConnected: () => void
+}) {
   const { dispatch } = useStore()
   return (
     <Sheet open={open} onClose={onClose} title="Connect Relay first">
@@ -79,6 +90,7 @@ export function ConnectFirstSheet({ open, onClose }: { open: boolean; onClose: (
           onClick={() => {
             dispatch({ type: 'setConnected', connected: true })
             onClose()
+            onConnected()
           }}
         >
           Use sample account

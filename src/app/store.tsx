@@ -44,7 +44,7 @@ export function initialState(): AppState {
     connected: true,
     projects: initialProjects(),
     flow: null,
-    seen: { paymentRules: false, aboutEstimate: false, intro: false },
+    seen: { intro: false },
   }
 }
 

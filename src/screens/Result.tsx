@@ -255,11 +255,14 @@ export function Result({ projectId }: { projectId?: string }) {
                     {money(Math.abs(s.headroom))} {s.headroom >= 0 ? 'above' : 'below'}
                   </strong>{' '}
                   your {money(reserve)} reserve
-                  {s.weeksBelowZero > 0
-                    ? ` · ${s.weeksBelowZero} ${s.weeksBelowZero === 1 ? 'week' : 'weeks'} below $0`
-                    : s.weeksBelowReserve > 0
-                      ? ` · ${s.weeksBelowReserve} ${s.weeksBelowReserve === 1 ? 'week' : 'weeks'} below reserve`
-                      : ''}
+                  {s.weeksBelowReserve > 0 && (
+                    <>
+                      <br />
+                      {/* Weeks below $0 are also below the reserve; both counts are out of 13. */}
+                      <span className="nowrap">{s.weeksBelowReserve} of 13 weeks below reserve</span>
+                      {s.weeksBelowZero > 0 && <span className="nowrap">, {s.weeksBelowZero} below $0</span>}
+                    </>
+                  )}
                 </p>
               </div>
               {cause && (
@@ -275,7 +278,8 @@ export function Result({ projectId }: { projectId?: string }) {
                     <div className={styles.lateText}>
                       <p className={styles.lateName}>If paid 1 week late</p>
                       <p className={styles.lateResult}>
-                        Lowest {money(late.result.lowest.closing)} · week of {shortDate(late.result.lowest.date)}
+                        Lowest {money(late.result.lowest.closing)} · week of{' '}
+                        <span className="nowrap">{shortDate(late.result.lowest.date)}</span>
                       </p>
                     </div>
                     <Tag status={late.result.status} />

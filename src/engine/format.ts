@@ -17,7 +17,8 @@ export function signedMoney(value: number): string {
 
 /** Axis ticks: "$20k". */
 export function moneyK(value: number): string {
-  return `$${Math.round(value / 1000)}k`
+  const k = Math.round(value / 1000)
+  return `${k < 0 ? '\u2212' : ''}$${Math.abs(k)}k`
 }
 
 export function percent(value: number): string {

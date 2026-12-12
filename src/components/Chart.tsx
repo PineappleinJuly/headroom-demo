@@ -22,6 +22,8 @@ interface Props {
 }
 
 const LEFT = 36
+/** Room after the last week so a low point there keeps its whole marker. */
+const RIGHT = 14
 const TICK = 20_000
 const GREEN = '#0B8A5F'
 const RED = '#EF4444'
@@ -124,7 +126,8 @@ export function Chart({ points, reserve, height, variant, without, label }: Prop
   const values = points.map((p) => p.closing)
   const all = [...values, ...(without ?? []), reserve]
   const maxValue = Math.max(...all)
-  const minValue = Math.min(0, ...all)
+  // Below $0 the axis gets its own negative gridline (−$20k), so the shortfall reads against a tick.
+  const minValue = Math.floor(Math.min(0, ...all) / TICK) * TICK
   const top = variant === 'home' ? 28 : 30
   const bottom = 26
   // Ticks are $0–$60k as on Home; a higher line may run into the top padding.
@@ -137,7 +140,7 @@ export function Chart({ points, reserve, height, variant, without, label }: Prop
   const y = (v: number) => top + (maxTick - v) * scale
   const yZero = y(0)
   const n = points.length
-  const step = n > 1 ? (width - LEFT) / (n - 1) : 0
+  const step = n > 1 ? (width - LEFT - RIGHT) / (n - 1) : 0
   const xs = points.map((_, i) => LEFT + i * step)
   const ys = values.map(y)
   const path = variant === 'home' ? monotonePath(xs, ys) : linePath(xs, ys)
@@ -156,7 +159,7 @@ export function Chart({ points, reserve, height, variant, without, label }: Prop
   const labelBelow = roomBelow && values[low] >= 0
   const labelRight = lowX + 17 + lowTextWidth <= width
   const ticks: number[] = []
-  for (let v = 0; v <= maxTick; v += TICK) ticks.push(v)
+  for (let v = minValue; v <= maxTick; v += TICK) ticks.push(v)
 
   const reserveY = y(reserve)
   const tagText = `Reserve ${moneyK(reserve)}`
@@ -247,7 +250,7 @@ export function Chart({ points, reserve, height, variant, without, label }: Prop
           return (
             <text
               key={i}
-              x={first ? xs[i] - 5 : last ? width : xs[i]}
+              x={first ? xs[i] - 5 : last ? xs[i] + RIGHT : xs[i]}
               y={height - 6}
               textAnchor={first ? 'start' : last ? 'end' : 'middle'}
               className={styles.axis}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { jobWeekDate, shortDate } from '../engine/dates'
 import { money, signedMoney } from '../engine/format'
 import { paymentAmounts } from '../engine/forecast'
@@ -6,10 +6,9 @@ import { checkDetails, firstMissingPayment, totalPercent } from '../app/jobForm'
 import { useNav } from '../app/navigator'
 import { useStore } from '../app/store'
 import { Button } from '../components/Button'
-import { InfoButton, LineItem, TitleBlock } from '../components/Bits'
+import { LineItem, TitleBlock } from '../components/Bits'
 import { TaskHeader } from '../components/Header'
 import { Block, Card, Divider, Screen } from '../components/Screen'
-import { Sheet, SheetActions, SheetText } from '../components/Sheet'
 import { useCloseFlow } from '../sheets/CloseConfirm'
 import { flashRow } from './flash'
 
@@ -18,12 +17,6 @@ export function Payments() {
   const { state, dispatch } = useStore()
   const nav = useNav()
   const { requestClose, sheet } = useCloseFlow()
-  // Payment rules open once on the first visit to step 3, then only from the ⓘ.
-  const [rulesOpen, setRulesOpen] = useState(() => !state.seen.paymentRules)
-
-  useEffect(() => {
-    if (!state.seen.paymentRules) dispatch({ type: 'markSeen', key: 'paymentRules' })
-  }, [state.seen.paymentRules, dispatch])
   useEffect(() => {
     if (state.flow && state.flow.step !== 3) dispatch({ type: 'setStep', step: 3 })
   }, [state.flow, dispatch])
@@ -49,7 +42,6 @@ export function Payments() {
         <Card>
           <TitleBlock
             title="Expected customer payments"
-            info={<InfoButton label="Payment rules" onClick={() => setRulesOpen(true)} />}
             helper="Dates are the week you expect each payment to clear."
             action={
               <Button variant="secondary" onClick={() => nav.push({ name: 'editPayments' })}>
@@ -91,12 +83,6 @@ export function Payments() {
         <Button onClick={next}>See cash impact</Button>
       </Block>
 
-      <Sheet open={rulesOpen} onClose={() => setRulesOpen(false)} title="Payment rules">
-        <SheetText>Payment rules vary by state. Check your local limits before you agree to terms.</SheetText>
-        <SheetActions>
-          <Button onClick={() => setRulesOpen(false)}>Got it</Button>
-        </SheetActions>
-      </Sheet>
       {sheet}
     </Screen>
   )

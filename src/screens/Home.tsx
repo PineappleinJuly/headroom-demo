@@ -45,10 +45,13 @@ export function Home() {
     return () => ro.disconnect()
   }, [state.connected])
 
-  const addJob = () => {
-    if (!state.connected) return setSheet('connect')
+  const startJob = () => {
     dispatch({ type: 'startFlow' })
     nav.push({ name: 'job' })
+  }
+  const addJob = () => {
+    if (!state.connected) return setSheet('connect')
+    startJob()
   }
 
   const closeIntro = () => {
@@ -140,7 +143,11 @@ export function Home() {
                   label={`Forecast of closing cash for the next ${horizon} weeks. Lowest: ${money(shownLow.closing)} on ${shortDate(shownLow.date)}. Reserve ${money(ACCOUNT.reserve)}.`}
                 />
               </div>
-              <p className={styles.asOf}>Sample forecast as of Nov 30, 2026: cash, regular costs and active jobs.</p>
+              <p className={styles.asOf}>
+                Sample forecast · Nov 30, 2026
+                {/* A hold lowers available cash above, not the forecast: the money is still in the account. */}
+                {held > 0 && `. The ${money(held)} held in Relay is still counted here.`}
+              </p>
             </Card>
           </Block>
         </>
@@ -189,7 +196,7 @@ export function Home() {
         </SheetActions>
       </Sheet>
       <DemoSheet open={sheet === 'demo'} onClose={() => setSheet(null)} />
-      <ConnectFirstSheet open={sheet === 'connect'} onClose={() => setSheet(null)} />
+      <ConnectFirstSheet open={sheet === 'connect'} onClose={() => setSheet(null)} onConnected={startJob} />
       <ConnectDemoSheet open={sheet === 'connectDemo'} onClose={() => setSheet(null)} />
     </Screen>
   )

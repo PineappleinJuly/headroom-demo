@@ -75,5 +75,5 @@ export interface AppState {
   connected: boolean
   projects: Project[]
   flow: Flow | null
-  seen: { paymentRules: boolean; aboutEstimate: boolean; intro: boolean }
+  seen: { intro: boolean }
 }
