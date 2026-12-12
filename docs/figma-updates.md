@@ -266,8 +266,8 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
   payments later. Its costs and your other jobs stay as planned." Duplicate status text for screen readers is
   removed.
 - **Suggestions (P1-06):** "Changes to discuss", "Try a 28% deposit" with what else changes ("$26,880 upfront
-  instead of $9,600; completion 32%"), and a note that these are scenarios to discuss and state rules can't be
-  checked. The Try button's accessible name now matches the visible text (it said "instead of 0%").
+  instead of $9,600; completion 32%"), and a "!" button by the title that opens "Before you suggest these" (scenarios to
+  discuss, not agreed terms; state rules can't be checked). The Try button's accessible name now matches the visible text (it said "instead of 0%").
 - **Holds (P1-10):** kept and labelled as a demo simulation ("Hold funds in Relay · demo", "Held in Relay
   (demo)"); the unimplemented "then $X each week" promise is removed; release copy states one amount and one
   consequence.

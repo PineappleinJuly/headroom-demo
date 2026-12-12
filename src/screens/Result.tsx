@@ -9,11 +9,12 @@ import { useNav, type Scenario } from '../app/navigator'
 import { useScenario } from '../app/scenario'
 import { newId, useStore } from '../app/store'
 import { Button } from '../components/Button'
-import { CardTitle, Figure } from '../components/Bits'
+import { Figure, InfoButton, TitleBlock } from '../components/Bits'
 import { Chart, ChartLegend } from '../components/Chart'
 import { TaskHeader } from '../components/Header'
 import { Block, Card, Divider, Screen } from '../components/Screen'
 import { TabBar } from '../components/TabBar'
+import { Sheet, SheetActions, SheetText } from '../components/Sheet'
 import { Tag } from '../components/Tag'
 import { HoldFundsSheet, MarkActiveSheet, ReleaseHoldSheet } from '../sheets/HoldSheets'
 import { DiscardJobSheet, UnsavedSheet } from '../sheets/UnsavedSheet'
@@ -68,7 +69,7 @@ export function Result({ projectId }: { projectId?: string }) {
   const nav = useNav()
   const scenario: Scenario = useMemo(() => (projectId ? { kind: 'project', id: projectId } : { kind: 'flow' }), [projectId])
   const resolved = useScenario(scenario)
-  const [sheet, setSheet] = useState<'markActive' | 'release' | 'hold' | 'unsaved' | 'confirmDiscard' | null>(null)
+  const [sheet, setSheet] = useState<'markActive' | 'release' | 'hold' | 'unsaved' | 'confirmDiscard' | 'discussNote' | null>(null)
   const ideas = useMemo(
     () => (resolved?.job && resolved.result.summary.status === 'short' ? suggestions(resolved.business, resolved.job) : []),
     [resolved],
@@ -303,7 +304,12 @@ export function Result({ projectId }: { projectId?: string }) {
           {job && status === 'short' && (
             <Block>
               <Card>
-                <CardTitle>Changes to discuss</CardTitle>
+                <TitleBlock
+                  title="Changes to discuss"
+                  info={
+                    <InfoButton glyph="!" label="Before you suggest these" onClick={() => setSheet('discussNote')} />
+                  }
+                />
                 {ideas.length === 0 ? (
                   <p className={styles.footnote}>
                     No single change keeps cash above your reserve. Compare terms to try a combination.
@@ -334,10 +340,6 @@ export function Result({ projectId }: { projectId?: string }) {
                     )
                   })
                 )}
-                <p className={styles.footnote}>
-                  Scenarios to discuss with your customer, not agreed terms. Deposit and progress-payment rules vary
-                  by state; this check can’t confirm them.
-                </p>
               </Card>
             </Block>
           )}
@@ -351,6 +353,15 @@ export function Result({ projectId }: { projectId?: string }) {
           ))}
         </Block>
       )}
+      <Sheet open={sheet === 'discussNote'} onClose={() => setSheet(null)} title="Before you suggest these">
+        <SheetText>
+          These are scenarios to discuss with your customer, not agreed terms. Deposit and progress-payment rules
+          vary by state; this check can’t confirm them.
+        </SheetText>
+        <SheetActions>
+          <Button onClick={() => setSheet(null)}>Got it</Button>
+        </SheetActions>
+      </Sheet>
       {sheets}
       {unsavedSheet}
     </Screen>

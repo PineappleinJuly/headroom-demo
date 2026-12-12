@@ -6,12 +6,21 @@ import { money } from '../engine/format'
 import styles from './Bits.module.css'
 
 /** ⓘ: 18px ring with a 44 × 44 tap target. */
-export function InfoButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function InfoButton({
+  label,
+  onClick,
+  glyph = 'i',
+}: {
+  label: string
+  onClick: () => void
+  /** "i" for background, "!" for a caution the reader should know before acting. */
+  glyph?: 'i' | '!'
+}) {
   return (
     <button type="button" className={styles.info} onClick={onClick} aria-label={label}>
       <img src={infoRing} alt="" width={16} height={16} className={styles.infoRing} />
       <span className={styles.infoI} aria-hidden="true">
-        i
+        {glyph}
       </span>
     </button>
   )
