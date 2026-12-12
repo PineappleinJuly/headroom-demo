@@ -124,7 +124,7 @@ export function Adjust() {
           <span className={styles.stickyFigure}>
             {money(s.lowest.closing)}
           </span>
-          <span className={styles.stickyDate}>{lowestText(s)}</span>
+          <span className={styles.stickyDate}>week of {shortDate(s.lowest.date)}</span>
         </div>
       }
     >
