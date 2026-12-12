@@ -38,7 +38,6 @@ export function WeeklyCalc({ scenario }: { scenario: Scenario }) {
           <TitleBlock
             title="Weekly breakdown"
             info={<InfoButton label="How this is calculated" onClick={() => setHowOpen(true)} />}
-            helper="Closing cash = last week’s closing cash + money in − money out."
           />
           <table className={styles.table}>
             <thead>
@@ -86,7 +85,7 @@ export function WeeklyCalc({ scenario }: { scenario: Scenario }) {
               ? `Based on ${money(business.startCash)} starting cash, ${existing} existing ${existing === 1 ? 'job' : 'jobs'}, a ${money(job.contract)} contract with ${money(costs)} of new-job costs, a ${money(business.reserve)} reserve and on-time customer payments.`
               : `Based on ${money(business.startCash)} starting cash, ${derived.activeCount} active jobs (including ${ACTIVE_JOBS.length} already under way), a ${money(business.reserve)} reserve and on-time customer payments.`}
           </p>
-          <p>Closing cash = prior cash + receipts − costs. Preset numbers; no AI-generated calculations.</p>
+          <p>Closing cash = last week’s closing cash + money in − money out, calculated week by week from the sample data.</p>
         </div>
         <SheetActions>
           <Button onClick={() => setHowOpen(false)}>Got it</Button>

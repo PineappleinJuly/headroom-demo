@@ -350,3 +350,28 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
   The result card puts the week counts on their own line ("2 of 13 weeks below reserve, 1 below $0").
 - **Home cash card:** "Available business cash" stays on one line; on 360-wide phones the account moves under it.
 - **Adjust terms:** "Progress payment" stays on one line.
+
+## QA checklist v2, batch 3: copy (Dec 11, 2026)
+
+Each point is said once. Kept by decision: the result card's status tag (C1) and the "demo" / "Simulated in this
+demo" labels (C11).
+
+- **Home chart note:** "Sample forecast · Nov 30, 2026" (plus the held-funds sentence when there is a hold).
+- **Result chart note:** "Sample forecast, Nov 30 – Feb 28. Assumes on-time payments and unchanged costs." The
+  weekly-totals caveat moves into About this estimate.
+- **Saved to Projects:** "{name} isn't counted in Home until you add it to your forecast."
+- **Relay panel (hold sheets):** "Relay sets aside $6,000 for tile and fixtures due Dec 14. Release anytime.
+  Simulated in this demo." "The forecast does not change" appears once, in the Hold funds sheet text.
+- **Removed:** step 2's "Include materials, labor and other job costs.", Adjust's "Choose when you expect the
+  progress payment to clear." and the no-shift "Costs and payments keep their weekly pattern…" (the start-shift
+  note still appears when the start moves), the formula subtitle under Weekly breakdown.
+- **Late card intro:** "Delays this job's payments only."
+- **Demo notes:** intro "Sample data: $42,000 cash, $10,000 reserve, 3 active jobs. Nothing connects to a real
+  account."; Demo settings "Settings aren't part of this demo."; Connect Relay first "Headroom needs your Relay
+  account to check a job. This demo uses a sample business instead."
+- **How this is calculated:** "Closing cash = last week's closing cash + money in − money out, calculated week by
+  week from the sample data."
+- **Edit payments:** under 100% only the red "Payments must add up to 100%" (no "80% of the contract scheduled").
+- **Discard this job?:** "Everything you entered for {name} will be deleted."
+- **One name per thing:** intro button "Add a new job" (as on Home); "Save this assessment?" with "If you close
+  now, it will be lost."; Adjust "Reserve" (not "Minimum reserve"); comparison "Progress Wk 4" as on the stepper.

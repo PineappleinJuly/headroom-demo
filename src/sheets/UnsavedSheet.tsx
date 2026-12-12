@@ -61,7 +61,7 @@ export function DiscardJobSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Discard this job?">
       <SheetText>
-        Everything you entered for {name} will be deleted and nothing is saved to Projects. This can’t be undone.
+        Everything you entered for {name} will be deleted.
       </SheetText>
       <SheetActions>
         <Button onClick={onClose}>Keep editing</Button>

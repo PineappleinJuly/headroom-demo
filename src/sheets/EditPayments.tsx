@@ -115,7 +115,7 @@ export function EditPayments() {
           <div className={styles.group}>
             <LineItem
               name="Total"
-              detail={`${total}% of the contract scheduled`}
+              detail={total === 100 ? '100% of the contract scheduled' : undefined}
               value={money(amounts.reduce((s, a) => s + a, 0))}
             />
             {total !== 100 && <FieldError>Payments must add up to 100%</FieldError>}

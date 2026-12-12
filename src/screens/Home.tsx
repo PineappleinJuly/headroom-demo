@@ -178,8 +178,7 @@ export function Home() {
           for Relay’s Open Call.
         </SheetText>
         <SheetText>
-          Everything here is sample data: a business with $42,000 in cash, a $10,000 reserve and three jobs under way,
-          forecast for 13 weeks from Nov 30, 2026. Nothing connects to a real account or moves money.
+          Sample data: $42,000 cash, $10,000 reserve, 3 active jobs. Nothing connects to a real account.
         </SheetText>
         <SheetActions>
           <Button
@@ -188,7 +187,7 @@ export function Home() {
               addJob()
             }}
           >
-            Check a new job
+            Add a new job
           </Button>
           <Button variant="sheetSecondary" onClick={closeIntro}>
             Look around first

@@ -250,8 +250,7 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
       </Sheet>
       <Sheet open={sheet?.kind === 'saved'} onClose={close} title="Saved to Projects">
         <SheetText>
-          {lastSheet?.kind === 'saved' ? lastSheet.name : ''} is saved as an assessment. It is not counted in your Home
-          overview until you add it to your forecast.
+          {lastSheet?.kind === 'saved' ? lastSheet.name : ''} isn’t counted in Home until you add it to your forecast.
         </SheetText>
         <SheetActions>
           <Button onClick={close}>Got it</Button>

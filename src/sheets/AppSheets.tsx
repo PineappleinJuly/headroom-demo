@@ -12,8 +12,7 @@ export function DemoSheet({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <Sheet open={open} onClose={onClose} title="Demo settings">
       <SheetText>
-        Profile and settings are not part of this demo. You can start the demo again from the beginning, or see how
-        Home looks without a connected Relay account.
+        Settings aren’t part of this demo.
       </SheetText>
       <SheetActions>
         <Button
@@ -83,7 +82,7 @@ export function ConnectFirstSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Connect Relay first">
       <SheetText>
-        Headroom checks a new job against your current cash, so it needs your Relay account first. {SAMPLE_NOTE}
+        Headroom needs your Relay account to check a job. This demo uses a sample business instead.
       </SheetText>
       <SheetActions>
         <Button

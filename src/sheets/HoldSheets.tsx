@@ -11,8 +11,7 @@ import { Tag } from '../components/Tag'
 import type { Summary } from '../engine/status'
 import styles from './HoldSheets.module.css'
 
-const HOLD_NOTE =
-  'Simulated in this demo. Held funds stay in your account but are not available to spend. Release anytime. A hold does not change the forecast.'
+const HOLD_NOTE = 'Release anytime. Simulated in this demo.'
 
 /** Warning shown before activating a job that is below the reserve or short on cash. */
 function RiskWarning({ summary, reserve }: { summary: Summary; reserve: number }) {

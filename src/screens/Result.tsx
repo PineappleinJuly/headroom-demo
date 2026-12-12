@@ -28,7 +28,7 @@ const HEADLINE: Record<Status, string> = {
 }
 
 export const ASSUMPTIONS =
-  'Sample forecast as of Nov 30, 2026, through Feb 28, 2027. Assumes payments arrive on time and costs don’t change. Weekly totals can hide a shortfall within a week.'
+  'Sample forecast, Nov 30 – Feb 28. Assumes on-time payments and unchanged costs.'
 
 /** Keep a date like "Dec 21" on one line. */
 const keep = (text: string) => text.replace(/ /g, '\u00a0')
@@ -166,8 +166,8 @@ export function Result({ projectId }: { projectId?: string }) {
     <>
       <UnsavedSheet
         open={sheet === 'unsaved'}
-        title="Save this check?"
-        text={`${name} isn’t saved yet. If you close now, this check will be lost.`}
+        title="Save this assessment?"
+        text={`${name} isn’t saved yet. If you close now, it will be lost.`}
         saveLabel="Save assessment"
         discardLabel="Discard"
         onSave={() => {

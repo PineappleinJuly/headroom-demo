@@ -19,8 +19,8 @@ import { UnsavedSheet } from '../sheets/UnsavedSheet'
 import styles from './Adjust.module.css'
 
 
-function shiftText(weeks: number): string {
-  if (weeks === 0) return 'Costs and payments keep their weekly pattern from the start date.'
+function shiftText(weeks: number): string | null {
+  if (weeks === 0) return null
   const n = Math.abs(weeks)
   const amount = n === 1 ? 'one week' : `${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? n} weeks`
   return `The start moves ${amount} ${weeks > 0 ? 'later' : 'earlier'}. Costs follow the same weekly pattern.`
@@ -124,6 +124,7 @@ export function Adjust() {
       : undefined
   // The latest start that keeps the whole job inside the sample forecast.
   const lastStart = weekStart(HORIZON - duration + 1)
+  const shift = shiftText(Math.round(daysBetween(original.start, terms.start) / 7))
   const schedule = paymentAmounts(job.contract, job.payments)
   const savedPlan = savedProject?.kind === 'assessment'
   const originLabel = savedPlan ? 'Saved plan' : 'As entered'
@@ -190,7 +191,7 @@ export function Adjust() {
                 label={s.headroom >= 0 ? 'Above your reserve' : 'Below your reserve'}
                 value={money(Math.abs(s.headroom))}
               />
-              <DetailRow bold label="Minimum reserve" value={money(business.reserve)} />
+              <DetailRow bold label="Reserve" value={money(business.reserve)} />
               <DetailRow
                 bold
                 label={`Change from ${originLabel.toLowerCase()}`}
@@ -321,8 +322,7 @@ export function Adjust() {
 
           <div className={styles.termNotes}>
             <p>Deposit limits vary by state. Check yours before you quote.</p>
-            <p>Choose when you expect the progress payment to clear.</p>
-            <p>{shiftText(Math.round(daysBetween(original.start, terms.start) / 7))}</p>
+            {shift && <p>{shift}</p>}
           </div>
         </Card>
         </div>
@@ -338,8 +338,8 @@ export function Adjust() {
               {
                 label: 'Progress',
                 unchanged: 'progress',
-                before: `Week ${base.progressWeek}`,
-                after: `Week ${terms.progressWeek}`,
+                before: `Wk ${base.progressWeek}`,
+                after: `Wk ${terms.progressWeek}`,
               },
             ]
             const changed = rows.filter((r) => r.before !== r.after)
@@ -418,7 +418,7 @@ export function Adjust() {
         <Card>
           <CardTitle>If this job’s payments arrive late</CardTitle>
           <p className={styles.lateScope}>
-            Moves this job’s deposit and other payments later. Its costs and your other jobs stay as planned.
+            Delays this job’s payments only.
           </p>
           {lateRows(late).map((c, i) => (
             <div key={c.lateWeeks} className={styles.lateGroup}>
@@ -461,8 +461,9 @@ export function Adjust() {
 
       <Sheet open={aboutOpen} onClose={() => setAboutOpen(false)} title="About this estimate">
         <SheetText>
-          A forecast is not a guarantee. It uses weekly totals from a sample forecast as of Nov 30, 2026. Deposit and
-          payment limits vary by state; this is not legal approval.
+          A forecast is not a guarantee. It uses weekly totals from a sample forecast as of Nov 30, 2026, and weekly
+          totals can hide a shortfall within a week. Deposit and payment limits vary by state; this is not legal
+          approval.
         </SheetText>
         <SheetActions>
           <Button onClick={() => setAboutOpen(false)}>Got it</Button>

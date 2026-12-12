@@ -51,7 +51,6 @@ export function Costs() {
         <Card>
           <TitleBlock
             title="When you expect to pay"
-            helper="Include materials, labor and other job costs."
             action={
               <Button variant="secondary" onClick={() => nav.push({ name: 'editCosts' })}>
                 Edit
