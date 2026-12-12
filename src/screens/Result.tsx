@@ -273,7 +273,7 @@ export function Result({ projectId }: { projectId?: string }) {
                   <Divider />
                   <div className={styles.lateRow}>
                     <div className={styles.lateText}>
-                      <p className={styles.lateName}>If this job’s payments arrive 1 week late</p>
+                      <p className={styles.lateName}>If paid 1 week late</p>
                       <p className={styles.lateResult}>
                         Lowest {money(late.result.lowest.closing)} · week of {shortDate(late.result.lowest.date)}
                       </p>

@@ -250,8 +250,7 @@ Risk and caution use the same layers with warm tints. Cards stay flat (no shadow
 - **One result anatomy for all three states (P1-07, P1-08, P2-18):** a compact heading ("Projected above your
   reserve", "Projected below your reserve", "Projected cash shortfall", 30px instead of 64px), the lowest
   projected balance as the figure in every state with "week of" its date, the reserve difference ("$5,800 below
-  your $10,000 reserve · 1 week below reserve"), the cause where relevant, a one-line "If this job's payments
-  arrive 1 week late" result, the chart, and the assumptions: "Sample forecast as of Nov 30, 2026, through Feb 28,
+  your $10,000 reserve · 1 week below reserve"), the cause where relevant, a one-line "If paid 1 week late" result, the chart, and the assumptions: "Sample forecast as of Nov 30, 2026, through Feb 28,
   2027. Assumes payments arrive on time and costs don't change. Weekly totals can hide a shortfall within a
   week." When cash is tight, Compare terms leads and Save assessment / Add to forecast follow; when it is fine,
   the order flips. A risky check can be saved without visiting the terms screen. The adjust screen uses the same
