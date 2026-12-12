@@ -1,14 +1,15 @@
 // App state: React context + useReducer, persisted to localStorage.
 
 import { createContext, useContext, useEffect, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
-import { ACCOUNT, ACTIVE_JOBS, ASPEN_WINDOWS, BASELINE, OAK_DECK, WILLOW_ADDITION } from '../data/fixtures'
+import { ACCOUNT, ACTIVE_JOBS, ASPEN_WINDOWS, BASELINE, ELM_ATTIC, OAK_DECK, WILLOW_ADDITION } from '../data/fixtures'
 import { addFlows, jobFlows, scheduleIssue, type Job } from '../engine/forecast'
 import { assessFlows, coverageIssue, type Assessment, type Business, type Terms } from '../engine/scenarios'
 import { formFromJob, formToJob, newForm, syncDefaults } from './jobForm'
 import type { AppState, AssessmentProject, Flow, Hold, JobForm, Project, Step } from './types'
 
 const STORAGE_KEY = 'headroom-demo'
-const VERSION = 5
+// Bumped when the sample data changes, so a saved older state starts over with the current samples.
+const VERSION = 6
 
 function initialProjects(): Project[] {
   // Saved assessments: within reserve (newest, open by default), below reserve, short on cash.
@@ -18,6 +19,8 @@ function initialProjects(): Project[] {
     ['willow', WILLOW_ADDITION, 1],
   ]
   return [
+    // A draft left at step 2, so the Drafts group is part of the sample.
+    { kind: 'draft' as const, id: 'elm', name: ELM_ATTIC.name, form: formFromJob(ELM_ATTIC), step: 2 as const, savedAt: 4 },
     ...saved.map(([id, job, savedAt]) => ({
       kind: 'assessment' as const,
       id,

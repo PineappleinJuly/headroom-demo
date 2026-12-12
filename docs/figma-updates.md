@@ -397,3 +397,10 @@ demo" labels (C11).
   then "The $6,000 held in Relay is still counted in this forecast."
 - **Demo panel:** after "Show empty Projects", the same control reads "Bring back sample assessments" and restores
   Oak (within reserve), Aspen (below reserve) and Willow (short on cash) without resetting the rest of the demo.
+
+## Projects sample: all three statuses and a draft (after review)
+
+- Projects opens with a **Drafts** group ("Elm attic conversion · Draft · Step 2 of 3", Continue opens step 2)
+  above **Assessments** showing all three statuses: Oak deck build (Within reserve, green), Aspen window
+  replacement (Below reserve, yellow) and Willow home addition (Short on cash, red), then Active jobs.
+- The saved-state version is raised, so a browser holding an older saved demo starts over with these samples.

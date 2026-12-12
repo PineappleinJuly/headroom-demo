@@ -125,6 +125,23 @@ export const WILLOW_ADDITION: Job = {
   ],
 }
 
+/** Unfinished check saved as a draft (step 2 of 3), so Projects shows a draft card from the start. */
+export const ELM_ATTIC: Job = {
+  name: 'Elm attic conversion',
+  contract: 28_000,
+  start: '2027-01-11',
+  end: '2027-02-08',
+  costs: [
+    { id: 'materials', name: 'Materials', amount: 9_000, from: 1, to: 1 },
+    { id: 'labor', name: 'Labor and subs', amount: 10_000, from: 2, to: 4 },
+  ],
+  payments: [
+    { id: 'deposit', name: 'Deposit', percent: 10, week: 1 },
+    { id: 'progress', name: 'Progress payment', percent: 40, week: 3 },
+    { id: 'completion', name: 'Completion', percent: 50, week: 4 },
+  ],
+}
+
 /** Values prefilled in the new-job form (gray until the owner confirms them). */
 export const NEW_JOB_PREFILL = {
   name: 'Maple kitchen remodel',
