@@ -375,3 +375,18 @@ demo" labels (C11).
 - **Discard this job?:** "Everything you entered for {name} will be deleted."
 - **One name per thing:** intro button "Add a new job" (as on Home); "Save this assessment?" with "If you close
   now, it will be lost."; Adjust "Reserve" (not "Minimum reserve"); comparison "Progress Wk 4" as on the stepper.
+
+## QA checklist v2, batch 4: polish (Dec 11, 2026)
+
+- **Buttons are never disabled (D7):** Review costs (step 1) and Save in Edit costs / Edit payments stay active.
+  Tapping one with something to fix shows the messages and goes to the first problem (an empty name field is
+  focused; "Payments must add up to 100%" scrolls into view). Matches the design rule.
+- **Projects page title (D9):** "Projects" under the header, Titillium 30, like the result headline.
+- **Framed view top (D1):** the frosted band is 64px (covers the drawn 59px status bar) and more opaque; the
+  Adjust sticky strip starts below it. Full-screen phones are unchanged (band = safe area).
+- **Landscape phones (R4):** full screen instead of a scaled-down framed phone, with the app in a 480px column.
+- **Tap areas (R7):** Adjust stepper buttons and the deposit field reach 44px; "Next 13 weeks" on Home 44px tall.
+- **Small text (R8):** chart axis 11px, Home chart note 12px, Payment schedule "Week of" lines 12px.
+- **Paragraphs (R12):** `text-wrap: pretty`, so a paragraph does not end with one word on its own line.
+- **Step 2 and 3 header (D6):** back on the left and close on the right stays on the web; update the design doc's
+  "swipe back" note to match.

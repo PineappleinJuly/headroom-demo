@@ -266,7 +266,7 @@
 }
 
 .stepperCompact .stepButton::before {
-  inset: -7px -2px;
+  inset: -7px;
 }
 
 .stepperCompact .bar {

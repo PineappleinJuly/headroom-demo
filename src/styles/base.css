@@ -200,6 +200,11 @@ h3 {
   white-space: nowrap;
 }
 
+/* No one-word last lines in paragraphs, where the browser supports it. */
+p {
+  text-wrap: pretty;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -211,8 +216,9 @@ h3 {
   }
 }
 
-/* Phone-sized viewport: no drawn status bar, so headers follow the real safe area. */
-@media (max-width: 480px) {
+/* Phone-sized viewport (or a phone held sideways): no drawn status bar, so headers follow the real
+   safe area. */
+@media (max-width: 480px), (max-height: 500px) and (pointer: coarse) {
   :root {
     --header-top: max(16px, calc(env(safe-area-inset-top) + 8px));
     --top-fade: env(safe-area-inset-top);

@@ -19,11 +19,12 @@ import { WeeklyCalc } from '../sheets/WeeklyCalc'
 
 const DEVICE_W = 393
 const DEVICE_H = 852
-const PHONE_BREAKPOINT = 480
+/** Full screen, no frame: a phone in portrait, or a phone held sideways. Same query as the CSS. */
+const PHONE_QUERY = '(max-width: 480px), (max-height: 500px) and (pointer: coarse)'
 
 function useDeviceScale(): number {
   const get = () => {
-    if (typeof window === 'undefined' || window.innerWidth <= PHONE_BREAKPOINT) return 1
+    if (typeof window === 'undefined' || window.matchMedia?.(PHONE_QUERY).matches) return 1
     return Math.min(1, (window.innerHeight - 48) / DEVICE_H)
   }
   const [scale, setScale] = useState(get)

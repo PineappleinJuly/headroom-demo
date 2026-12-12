@@ -11,6 +11,7 @@ import { Field, Input } from '../components/Field'
 import { TaskHeader } from '../components/Header'
 import { Block, Card, Screen } from '../components/Screen'
 import { useCloseFlow } from '../sheets/CloseConfirm'
+import { revealFirstProblem } from './flash'
 import styles from './Steps.module.css'
 
 function formatContract(text: string): string {
@@ -46,6 +47,8 @@ export function JobDetails() {
 
   const next = () => {
     dispatch({ type: 'updateForm', patch: {}, confirm: [...FIELDS] })
+    // Confirming every field shows its message; then go to the first one that needs fixing.
+    if (!check.valid) return void requestAnimationFrame(revealFirstProblem)
     nav.push({ name: 'costs' })
   }
 
@@ -108,7 +111,7 @@ export function JobDetails() {
         </Card>
       </Block>
       <Block>
-        <Button onClick={next} disabled={!check.valid}>
+        <Button onClick={next}>
           Review costs
         </Button>
       </Block>

@@ -226,7 +226,7 @@
   position: absolute;
   left: var(--page-margin);
   right: var(--page-margin);
-  top: var(--header-top);
+  top: max(var(--header-top), calc(var(--top-fade, 50px) + 4px));
   height: 48px;
   z-index: 6;
   display: flex;
@@ -337,6 +337,12 @@
   flex-shrink: 0;
 }
 
+.depositInput input {
+  /* 44px tall to tap, inside the 36px box. */
+  height: 44px;
+  margin: -4px 0;
+}
+
 .depositInput input,
 .depositInput span {
   font-size: 14px;
@@ -426,7 +432,7 @@
 }
 
 .scheduleWhen {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: #6b7a72;
 }

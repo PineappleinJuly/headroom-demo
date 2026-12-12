@@ -74,6 +74,9 @@ export function Projects({ openId, savedName }: { openId?: string; savedName?: s
     >
       <AppHeader onAvatar={() => show({ kind: 'demo' })} onAddJob={addJob} />
       <Block>
+        <h1 className={styles.pageTitle}>Projects</h1>
+      </Block>
+      <Block>
         {views.length === 0 ? (
           <Card gap={12}>
             <h2 className={styles.emptyTitle}>No projects yet</h2>

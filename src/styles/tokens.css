@@ -78,6 +78,8 @@
   /* Spacing */
   --page-margin: 24px;
   --header-top: 52px;
+  /* Framed phone: the frosted band covers the drawn status bar (59px) and a little more. */
+  --top-fade: 64px;
   --tab-bar-bottom: 21px;
 
   /* Device */

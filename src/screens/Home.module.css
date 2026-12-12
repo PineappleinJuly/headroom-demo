@@ -124,7 +124,7 @@
 .horizon::before {
   content: '';
   position: absolute;
-  inset: -12px -6px;
+  inset: -13px -6px;
 }
 
 .chevron {
@@ -183,7 +183,7 @@
 }
 
 .asOf {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
   color: var(--muted);

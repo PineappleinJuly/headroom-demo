@@ -12,6 +12,7 @@ import { Field, FieldError, Input, Select } from '../components/Field'
 import { SheetHeader } from '../components/Header'
 import { Block, Card, Divider, Screen } from '../components/Screen'
 import { SwipeRow } from '../components/SwipeRow'
+import { revealFirstProblem } from '../screens/flash'
 import styles from './EditSheets.module.css'
 
 const BUILT_IN = new Set(['deposit', 'progress', 'completion'])
@@ -53,6 +54,7 @@ export function EditPayments() {
   }
 
   const save = () => {
+    if (!valid) return revealFirstProblem()
     dispatch({ type: 'updateForm', patch: { payments: rows, paymentsEdited: true } })
     nav.pop({ force: true })
   }
@@ -76,6 +78,7 @@ export function EditPayments() {
                     className={styles.nameInput}
                     value={r.name}
                     aria-label="Payment name"
+                    aria-invalid={!r.name.trim() || undefined}
                     onChange={(e) => update(r.id, { name: e.target.value })}
                   />
                 )}
@@ -135,7 +138,7 @@ export function EditPayments() {
         </Card>
       </Block>
       <Block className={styles.save}>
-        <Button onClick={save} disabled={!valid}>
+        <Button onClick={save}>
           Save
         </Button>
       </Block>
